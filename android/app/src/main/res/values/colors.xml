@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#2F6B3A</color>
+    <!-- The app's page colour, so the native launch screen runs straight into the bee splash. -->
+    <color name="splash_background">#F4F8EE</color>
+</resources>
