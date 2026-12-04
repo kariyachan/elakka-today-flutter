@@ -7,6 +7,7 @@ import 'data/settings.dart';
 import 'i18n/i18n.dart';
 import 'services/background.dart';
 import 'services/notifications.dart';
+import 'services/usage_stats.dart';
 import 'state/app_state.dart';
 import 'ui/home_page.dart';
 import 'ui/settings_page.dart';
@@ -16,7 +17,7 @@ import 'ui/widgets/startup_gate.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  final state = AppState(Settings(prefs), AuctionRepository(prefs));
+  final state = AppState(Settings(prefs), AuctionRepository(prefs), stats: UsageStats());
   await Notifications.init();
   await Background.init();
   runApp(ElakkaApp(state: state));

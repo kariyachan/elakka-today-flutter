@@ -9,6 +9,9 @@ class AppConfig {
 
   static Uri dataFile(String name) => Uri.parse('${siteUrl}data/$name');
 
+  /// Privacy policy (public/privacy.html in the website repo); covers the apps too.
+  static Uri get privacyPolicy => Uri.parse('${siteUrl}privacy.html');
+
   /// Live auction player page (public/live.html in the website repo). [centre] is the centre
   /// picked last time, which the page opens on.
   static Uri livePlayer({required String lang, required bool dark, String? centre}) => Uri.parse(

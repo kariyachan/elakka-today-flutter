@@ -1,5 +1,6 @@
 import 'package:elakka_today/config.dart';
 import 'package:elakka_today/data/settings.dart';
+import 'package:elakka_today/ui/widgets/live_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,5 +31,15 @@ void main() {
   test('player link carries the saved centre', () {
     expect(AppConfig.livePlayer(lang: 'ml', dark: true, centre: 'puttady').query, 'lang=ml&theme=dark&centre=puttady');
     expect(AppConfig.livePlayer(lang: 'en', dark: false).query, 'lang=en&theme=light');
+  });
+
+  test('player fits the screen: full width on phones, at most half the height on wide screens', () {
+    const chrome = LiveCard.chromeHeight;
+    // Portrait phone: full-width 16:9.
+    expect(LiveCard.playerBoxHeight(336, 800), closeTo(336 * 9 / 16 + chrome, 0.01));
+    // Desktop: capped at half the screen height.
+    expect(LiveCard.playerBoxHeight(880, 850), 425 + chrome);
+    // Landscape phone: never shorter than the minimum.
+    expect(LiveCard.playerBoxHeight(700, 300), LiveCard.minPlayerHeight + chrome);
   });
 }

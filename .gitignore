@@ -26,5 +26,14 @@ android/key.properties
 *.jks
 *.keystore
 
+# Build-time Firebase values (copy dart_defines/firebase.example.json)
+dart_defines/*.json
+!dart_defines/*.example.json
+
+# Firebase CLI; google-services.json isn't needed (the config comes from dart_defines)
+.firebase/
+firebase-debug.log
+android/app/google-services.json
+
 # Local tooling
 .claude/settings.local.json

@@ -19,6 +19,7 @@ import 'widgets/cardamom_art.dart';
 import 'widgets/glass_nav.dart';
 import 'widgets/common.dart';
 import 'widgets/skeleton.dart';
+import 'widgets/stats_consent.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -112,6 +113,8 @@ class HomePage extends StatelessWidget {
                       ),
                     if (state.load == LoadState.ready)
                       const AlertBanner(),
+                    if (state.load == LoadState.ready && state.askStats)
+                      const StatsPromptCard(),
                     _Body(state: state),
                   ]),
                 ),

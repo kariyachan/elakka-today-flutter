@@ -15,6 +15,26 @@ import 'common.dart';
 class LiveCard extends StatefulWidget {
   const LiveCard({super.key});
 
+  /// Height of the page's centre tabs (~38px) and caption (~38px) above the player, with room
+  /// to spare.
+  static const double chromeHeight = 84;
+
+  /// Shortest player worth showing, so a landscape phone still gets a usable picture.
+  static const double minPlayerHeight = 180;
+
+  /// Share of the screen height the player may take, so on wide screens it stays in view
+  /// with the rest of the page around it.
+  static const double maxScreenShare = 0.5;
+
+  /// Height of the box for the player page, [width] wide on a screen [screenHeight] tall: a
+  /// full-width 16:9 player, but no taller than half the screen (the page then shows the
+  /// largest 16:9 player that fits, centred).
+  static double playerBoxHeight(double width, double screenHeight) {
+    final full = width * 9 / 16;
+    final cap = (screenHeight * maxScreenShare).clamp(minPlayerHeight, double.infinity);
+    return (full < cap ? full : cap) + chromeHeight;
+  }
+
   @override
   State<LiveCard> createState() => _LiveCardState();
 }
@@ -53,9 +73,11 @@ class _LiveCardState extends State<LiveCard> {
           Divider(color: c.line),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-            // The page shows centre tabs (~36px) and a caption (~38px) above a 16:9 player.
             child: LayoutBuilder(
-              builder: (context, box) => SizedBox(height: box.maxWidth * 9 / 16 + 84, child: LiveView(url: url, onCentre: (centre) => state.settings.liveCentre = centre)),
+              builder: (context, box) => SizedBox(
+                height: LiveCard.playerBoxHeight(box.maxWidth, MediaQuery.sizeOf(context).height),
+                child: LiveView(url: url, onCentre: (centre) => state.settings.liveCentre = centre),
+              ),
             ),
           ),
           Padding(

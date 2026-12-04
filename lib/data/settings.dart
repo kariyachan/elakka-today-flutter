@@ -18,6 +18,7 @@ class SettingsKeys {
   static const alertDismissed = 'elakka.alertDismissed';
   static const alertNotified = 'elakka.alertNotified';
   static const liveCentre = 'elakka.live.centre';
+  static const stats = 'elakka.stats';
 }
 
 enum ViewMode { simple, full }
@@ -75,6 +76,15 @@ class Settings {
   }
 
   set liveCentre(String? v) => _set(SettingsKeys.liveCentre, AppConfig.liveCentres.contains(v) ? v : null);
+
+  /// Usage statistics: true = allowed, false = refused, null = not asked yet. Same stored
+  /// values as the website ('granted' / 'denied').
+  bool? get statsConsent => switch (prefs.getString(SettingsKeys.stats)) {
+        'granted' => true,
+        'denied' => false,
+        _ => null,
+      };
+  set statsConsent(bool? v) => _set(SettingsKeys.stats, v == null ? null : (v ? 'granted' : 'denied'));
 
   void _set(String key, String? value) {
     if (value == null) {

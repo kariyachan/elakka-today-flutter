@@ -8,6 +8,7 @@ import 'about_page.dart';
 import 'theme.dart';
 import 'widgets/cardamom_art.dart';
 import 'widgets/common.dart';
+import 'widgets/stats_consent.dart';
 
 // First-run welcome (choose language, appearance and the Today view) and the Settings page,
 // which offers the same choices afterwards. Changes apply straight away.
@@ -102,6 +103,24 @@ class _Choices extends StatelessWidget {
   }
 }
 
+/// Usage statistics choice, on the welcome screen and in Settings. Neither option is
+/// selected until the visitor picks one; only "Allow" turns statistics on.
+class _StatsGroup extends StatelessWidget {
+  const _StatsGroup();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final consent = state.statsConsent;
+    return _Group(title: t('stats.title'), children: [
+      Text(t('stats.prompt'), style: TextStyle(fontSize: 12.5, height: 1.4, color: context.c.muted)),
+      _OptionTile(icon: Icons.insights_outlined, title: t('stats.allow'), subtitle: t('stats.allowDesc'), selected: consent == true, onTap: () => state.setStatsConsent(true)),
+      _OptionTile(icon: Icons.block_outlined, title: t('stats.deny'), subtitle: t('stats.denyDesc'), selected: consent == false, onTap: () => state.setStatsConsent(false)),
+      const Align(alignment: AlignmentDirectional.centerStart, child: PrivacyPolicyLink()),
+    ]);
+  }
+}
+
 /// Shown once, on the first launch.
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
@@ -134,6 +153,7 @@ class _WelcomePageState extends State<WelcomePage> {
                 Text(t('onboard.subtitle'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.muted, height: 1.4)),
                 const SizedBox(height: 24),
                 _Choices(view: _view, onView: (v) => setState(() => _view = v)),
+                if (state.statsAvailable) const _StatsGroup(),
                 const SizedBox(height: 4),
                 SizedBox(
                   height: 50,
@@ -169,6 +189,7 @@ class SettingsPage extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 560),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 _Choices(view: state.view ?? ViewMode.simple, onView: state.setView),
+                if (state.statsAvailable) const _StatsGroup(),
                 Divider(color: c.line),
                 ListTile(
                   contentPadding: EdgeInsets.zero,

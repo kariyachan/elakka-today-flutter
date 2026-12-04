@@ -12,6 +12,7 @@ import '../logic/analytics.dart';
 import '../logic/spices_board.dart';
 import '../services/background.dart';
 import '../services/notifications.dart';
+import '../services/usage_stats.dart';
 
 enum LoadState { loading, ready, error }
 
@@ -19,12 +20,17 @@ enum RefreshResult { updated, unchanged, failed }
 
 /// Everything the screens need: the prices, derived figures and the visitor's settings.
 class AppState extends ChangeNotifier {
-  AppState(this.settings, this.repo, {this.livePlayer = true}) {
+  AppState(this.settings, this.repo, {this.livePlayer = true, UsageStats? stats}) : stats = stats ?? UsageStats.off() {
     I18n.lang = I18n.parse(settings.lang ?? _deviceLang());
+    // Statistics start only if the visitor allowed them earlier.
+    if (settings.statsConsent == true) this.stats.apply(true).then((_) => this.stats.screen(_tabNames[tab]));
   }
 
   final Settings settings;
   final AuctionRepository repo;
+
+  /// Anonymous usage statistics, off until the visitor allows them.
+  final UsageStats stats;
 
   /// Show the live auction stream (turned off in widget tests, which have no web view).
   final bool livePlayer;
@@ -73,6 +79,26 @@ class AppState extends ChangeNotifier {
   /// True until the visitor has made their first-run choices (view, language, theme).
   bool get needsOnboarding => settings.view == null;
 
+  /// Usage statistics can be offered (this build has a Firebase config).
+  bool get statsAvailable => stats.available;
+
+  /// true = allowed, false = refused, null = not asked yet.
+  bool? get statsConsent => settings.statsConsent;
+
+  /// Show the one-time question on the main screen (for people who skipped it, or who
+  /// set the app up before statistics existed).
+  bool get askStats => statsAvailable && statsConsent == null && !needsOnboarding;
+
+  void setStatsConsent(bool allowed) {
+    final was = settings.statsConsent;
+    if (was == allowed) return;
+    settings.statsConsent = allowed;
+    notifyListeners();
+    stats.apply(allowed, wasAllowed: was == true).then((_) {
+      if (allowed) stats.screen(_tabNames[tab]);
+    });
+  }
+
   // --- Navigation ----------------------------------------------------------------
 
   /// Bottom-bar tab: 0 Today, 1 Auctions, 2 Compare, 3 History, 4 Sources.
@@ -81,7 +107,11 @@ class AppState extends ChangeNotifier {
   /// Filter handed to the Auctions page when another page opens it.
   ({String? from, String? to, String? auctioneer})? resultsFilter;
 
+  /// Screen names sent with usage statistics, by tab.
+  static const _tabNames = ['today', 'auctions', 'compare', 'history', 'sources'];
+
   void openTab(int i) {
+    if (i != tab) stats.screen(_tabNames[i]);
     tab = i;
     notifyListeners();
   }
@@ -89,6 +119,7 @@ class AppState extends ChangeNotifier {
   /// Open the Auctions page filtered to a date range and/or auctioneer.
   void openResults({String? from, String? to, String? auctioneer}) {
     resultsFilter = (from: from, to: to, auctioneer: auctioneer);
+    if (tab != 1) stats.screen(_tabNames[1]);
     tab = 1;
     notifyListeners();
   }

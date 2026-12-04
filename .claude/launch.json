@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "elakka-site-dev",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd /d C:\\Users\\17208\\Documents\\elakka-today && npm run dev -- --port 5173 --strictPort"],
+      "port": 5173
+    },
+    {
+      "name": "elakka-flutter-web",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd /d C:\\Users\\17208\\Documents\\elakka-today-flutter && C:\\Users\\17208\\Documents\\flutter\\flutter\\bin\\flutter.bat run -d web-server --web-hostname localhost --web-port 8095 --dart-define=SITE_URL=http://localhost:5173/"],
+      "port": 8095
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import '../logic/format.dart';
 import '../state/app_state.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
+import 'widgets/stats_consent.dart';
 
 /// About, sources, privacy and disclaimer (also needed for the Play Store listing).
 class AboutPage extends StatelessWidget {
@@ -59,7 +60,7 @@ class AboutPage extends StatelessWidget {
                     para('${t('src.lastChecked')}: ${formatDateTimeIst(state.data?.status?.checkedAt ?? state.data?.fetchedAt)}'),
                     para('${t('src.newResults')}: ${formatDateTimeIst(state.updatedAt)}'),
                   ]),
-                  section(t('about.privacyTitle'), [para(t('about.privacy'))]),
+                  section(t('about.privacyTitle'), [para(t('about.privacy')), PrivacyPolicyLink(label: t('about.policy'))]),
                   section(t('about.disclaimerTitle'), [para(t('about.disclaimer'))]),
                   Footnote(t('about.version', {'v': AppConfig.appVersion}), align: TextAlign.center),
                 ],
