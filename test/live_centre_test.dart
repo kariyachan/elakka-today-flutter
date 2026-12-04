@@ -22,6 +22,11 @@ void main() {
     expect(Settings(await SharedPreferences.getInstance()).liveCentre, isNull);
   });
 
+  test('Puttady is the default centre', () {
+    expect(AppConfig.defaultLiveCentre, 'puttady');
+    expect(AppConfig.liveCentres, contains(AppConfig.defaultLiveCentre));
+  });
+
   test('player link carries the saved centre', () {
     expect(AppConfig.livePlayer(lang: 'ml', dark: true, centre: 'puttady').query, 'lang=ml&theme=dark&centre=puttady');
     expect(AppConfig.livePlayer(lang: 'en', dark: false).query, 'lang=en&theme=light');

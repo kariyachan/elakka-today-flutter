@@ -11,7 +11,7 @@ import 'common.dart';
 /// "Watch the auction live": the Spices Board's official stream, played from YouTube via
 /// the website's player page (which picks the centre streaming today and captions it).
 /// The player opens on the centre picked last time (Bodinayakanur or Puttady), kept in the
-/// app's settings.
+/// app's settings; until one is picked, on Puttady.
 class LiveCard extends StatefulWidget {
   const LiveCard({super.key});
 
@@ -29,7 +29,7 @@ class _LiveCardState extends State<LiveCard> {
     final key = '${state.lang.name}/$dark';
     if (_url == null || key != _urlKey) {
       _urlKey = key;
-      _url = AppConfig.livePlayer(lang: state.lang.name, dark: dark, centre: state.settings.liveCentre);
+      _url = AppConfig.livePlayer(lang: state.lang.name, dark: dark, centre: state.settings.liveCentre ?? AppConfig.defaultLiveCentre);
     }
     return _url!;
   }

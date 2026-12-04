@@ -17,6 +17,9 @@ class AppConfig {
   /// Centre ids the player page uses.
   static const List<String> liveCentres = ['bodi', 'puttady'];
 
+  /// The centre the player opens on until the viewer picks one.
+  static const String defaultLiveCentre = 'puttady';
+
   /// The Spices Board's official live e-auction channels (listed on its website).
   static const List<({String key, String url})> liveChannels = [
     (key: 'live.bodi', url: 'https://www.youtube.com/c/SpicesBoardIndiaMarketingBodieauction/streams'),
