@@ -1,5 +1,5 @@
 name: elakka_today
-description: "Elakka Today: published small cardamom e-auction prices from the Spices Board of India, for Android and the web."
+description: "Elakaya: published small cardamom e-auction prices from the Spices Board of India, for Android and the web."
 publish_to: 'none'
 
 # Play Store needs the build number (after +) to go up with every upload.

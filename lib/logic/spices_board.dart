@@ -1,7 +1,7 @@
 import '../data/models.dart';
 
 // Reads the Spices Board's small "Daily Price" page (latest results only), so the Android
-// app can show a newly published auction before the Elakka Today website picks it up.
+// app can show a newly published auction before the Elakaya website picks it up.
 // Ported from the website's scripts/lib/normalize.mjs; the same validation rules apply.
 
 const _months = {'jan': '01', 'feb': '02', 'mar': '03', 'apr': '04', 'may': '05', 'jun': '06', 'jul': '07', 'aug': '08', 'sep': '09', 'oct': '10', 'nov': '11', 'dec': '12'};

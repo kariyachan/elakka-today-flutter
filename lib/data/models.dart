@@ -1,4 +1,4 @@
-// Shapes of the files published by the Elakka Today website (data/auctions.json,
+// Shapes of the files published by the Elakaya website (data/auctions.json,
 // data/status.json and data/sync-log.json), written by its sync script from the Spices
 // Board's results.
 

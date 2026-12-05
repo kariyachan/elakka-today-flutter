@@ -1,4 +1,4 @@
-// Applies Elakka Today's settings to the android/ and web/ folders that `flutter create`
+// Applies Elakaya's settings to the android/ and web/ folders that `flutter create`
 // generates. Safe to run more than once. Usage (from the project folder):
 //   node tool/configure_platforms.mjs
 //
@@ -11,7 +11,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const APP_ID = 'io.github.kariyachan.elakkatoday';
-const APP_NAME = 'Elakka Today';
+const APP_NAME = 'Elakaya';
 const DESCRIPTION = 'Published small cardamom e-auction prices from the Spices Board of India: today, auctioneers, value estimate and price alerts.';
 const notes = [];
 

@@ -3,7 +3,7 @@
 class AppConfig {
   AppConfig._();
 
-  /// The Elakka Today website, which publishes the price data (refreshed by its GitHub
+  /// The Elakaya website, which publishes the price data (refreshed by its GitHub
   /// Actions workflow from the Spices Board) and hosts the live-stream player page.
   static const String siteUrl = String.fromEnvironment('SITE_URL', defaultValue: 'https://kariyachan.github.io/elakka-today/');
 

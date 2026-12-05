@@ -60,7 +60,7 @@ void main() {
 
   testWidgets('first run asks for language, view and appearance, then shows the chosen view', (tester) async {
     final state = await _pumpApp(tester, {'elakka.lang': 'en'});
-    expect(_text('Welcome to Elakka Today'), findsOneWidget);
+    expect(_text('Welcome to Elakaya'), findsOneWidget);
     expect(_text('How would you like to see prices?'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
     expect(find.byIcon(Icons.settings_outlined), findsNothing); // main screen not shown yet

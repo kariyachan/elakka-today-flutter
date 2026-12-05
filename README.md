@@ -1,4 +1,4 @@
-# Elakka Today – Flutter app (Android + web)
+# Elakaya – Flutter app (Android + web)
 
 Published small cardamom e-auction prices from the Spices Board of India, as an Android app
 (Play Store) and a web app. This is the Flutter version of the React website in
@@ -87,7 +87,7 @@ node tool/check_keys.mjs
    ```
    Upload `build/app/outputs/bundle/release/app-release.aab` in Play Console.
 4. **Play Console** (one-time developer registration fee, US $25):
-   - Create the app: name *Elakka Today*, free, default language English (India); add Malayalam.
+   - Create the app: name *Elakaya*, free, default language English (India); add Malayalam.
    - Enable *Play App Signing* (default).
    - **Privacy policy URL:** `https://kariyachan.github.io/elakka-today/privacy.html`
    - **Data safety:** the app collects and shares **no user data** (settings stay on the device;
