@@ -101,11 +101,20 @@ node tool/check_keys.mjs
 
 ## 5. Web app
 
-The workflow in `.github/workflows/web.yml` runs `flutter analyze`, `flutter test` and deploys
-`flutter build web` to GitHub Pages on every push to `main`
-(`https://kariyachan.github.io/elakka-today-app/`). In the new repo set
-**Settings → Pages → Source: GitHub Actions** before the first push. On the web, price alerts show
-inside the page (no background notifications).
+The web app is served by Firebase Hosting at `https://elakka-today.web.app/`. Deploy it by hand:
+
+```powershell
+flutter build web --release --base-href / --dart-define-from-file=dart_defines/firebase.json
+```
+
+```powershell
+firebase deploy --only hosting
+```
+
+or let `.github/workflows/firebase-hosting.yml` deploy on every push once its repository variables
+and secret are set (see the comments in that file). `.github/workflows/web.yml` only checks each
+push and pull request (`flutter analyze`, `flutter test` and a release web build); it deploys
+nothing. On the web, price alerts show inside the page (no background notifications).
 
 ## Before publishing: compliance
 

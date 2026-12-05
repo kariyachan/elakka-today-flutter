@@ -1,20 +1,22 @@
-# Tests the Flutter app and publishes its web build to GitHub Pages
-# (https://<user>.github.io/<repo>/). One-time setup in the repository:
-# Settings → Pages → Build and deployment → Source: "GitHub Actions".
-# The Android app is built and uploaded to the Play Store by hand (see README).
-name: Test and deploy web app
+# Checks the Flutter app on every push and pull request: analyze, test, and a release web
+# build, so a change that breaks the web build shows here. Nothing is deployed from this
+# workflow: the web app is published to Firebase Hosting (firebase-hosting.yml, or by hand
+# with `firebase deploy --only hosting`), and the Android app is built and uploaded to the
+# Play Store by hand (see README).
+name: Test web app
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: web-check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -32,23 +34,6 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+      # Same base path as Firebase Hosting, which serves the app from "/".
       - name: Build web app
-        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
-
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: build/web
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v5
+        run: flutter build web --release --base-href /

@@ -11,7 +11,7 @@
 #    statistics (see dart_defines/README.md). The web config ends up in the public page by
 #    design; restrict the API key to the Hosting domains in Google Cloud.
 #
-# The web build is served from "/" on Firebase (GitHub Pages, in web.yml, uses /<repo>/).
+# The web build is served from "/" on Firebase. web.yml only tests and builds; it deploys nothing.
 name: Deploy web app to Firebase Hosting
 
 on:
