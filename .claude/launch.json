@@ -12,6 +12,12 @@
       "runtimeExecutable": "cmd",
       "runtimeArgs": ["/c", "cd /d C:\\Users\\17208\\Documents\\elakka-today-flutter && C:\\Users\\17208\\Documents\\flutter\\flutter\\bin\\flutter.bat run -d web-server --web-hostname localhost --web-port 8095 --dart-define=SITE_URL=http://localhost:5173/"],
       "port": 8095
+    },
+    {
+      "name": "elakka-flutter-web-release",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8096", "--bind", "localhost", "--directory", "C:\\Users\\17208\\Documents\\elakka-today-flutter\\build\\web"],
+      "port": 8096
     }
   ]
 }

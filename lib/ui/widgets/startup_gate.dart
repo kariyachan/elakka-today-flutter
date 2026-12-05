@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +7,7 @@ import '../../state/app_state.dart';
 import '../theme.dart';
 import 'cardamom_art.dart';
 
-// Start-up splash for the mobile app: the bee flies to the cardamom flower over the app, then
+// Start-up splash (Android and web): the bee flies to the cardamom flower over the app, then
 // fades away. The app is built underneath from the start, so it is ready when the bee lands;
 // if prices are still loading by then, the page shows its skeleton.
 
@@ -17,9 +16,13 @@ class StartupGate extends StatefulWidget {
 
   final Widget child;
 
-  /// Mobile only; the web build opens straight to the page. Widget tests turn it off.
+  /// On in the app and on the web. Widget tests turn it off.
   @visibleForTesting
-  static bool enabled = !kIsWeb;
+  static bool enabled = true;
+
+  /// Start the bee anyway if the "first frame on screen" signal hasn't come by then, so the
+  /// splash can never stay over the app.
+  static const firstFrameWait = Duration(seconds: 2);
 
   /// Shown at least until the bee has landed…
   static const minShow = Duration(milliseconds: 1800);
@@ -59,7 +62,7 @@ class _StartupGateState extends State<StartupGate> with SingleTickerProviderStat
     final reduced = MediaQuery.of(context).disableAnimations;
     // Count from when the first frame is on screen: until then Android's own launch screen
     // covers the app, and on a slow start the bee would land unseen.
-    _shown = StartupGate.firstFrameShown()
+    _shown = StartupGate.firstFrameShown().timeout(StartupGate.firstFrameWait, onTimeout: () {})
       ..then((_) {
         if (mounted) _startTimers(reduced);
       });

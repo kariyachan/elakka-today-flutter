@@ -17,6 +17,8 @@ class SettingsKeys {
   static const alert = 'elakka.alert';
   static const alertDismissed = 'elakka.alertDismissed';
   static const alertNotified = 'elakka.alertNotified';
+  static const changeAlerts = 'elakka.changeAlerts';
+  static const changeNotified = 'elakka.changeNotified';
   static const liveCentre = 'elakka.live.centre';
   static const stats = 'elakka.stats';
 }
@@ -68,6 +70,14 @@ class Settings {
 
   String? get alertNotified => prefs.getString(SettingsKeys.alertNotified);
   set alertNotified(String? v) => _set(SettingsKeys.alertNotified, v);
+
+  /// Notify each time a new auction result is published.
+  bool get changeAlerts => prefs.getString(SettingsKeys.changeAlerts) == 'on';
+  set changeAlerts(bool v) => _set(SettingsKeys.changeAlerts, v ? 'on' : null);
+
+  /// The last result notified or seen ([PriceChange.key]), so each result notifies once.
+  String? get changeNotified => prefs.getString(SettingsKeys.changeNotified);
+  set changeNotified(String? v) => _set(SettingsKeys.changeNotified, v);
 
   /// Live auction centre picked last in the player ('bodi' or 'puttady'); null until one is picked.
   String? get liveCentre {

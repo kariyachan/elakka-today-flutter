@@ -43,7 +43,7 @@ class ElakkaApp extends StatelessWidget {
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),
           themeMode: state.themeMode,
-          // Mobile: the bee-to-flower splash over the app while it starts.
+          // The bee-to-flower splash over the app while it starts (Android and web).
           builder: (context, child) => StartupGate(child: child ?? const SizedBox.shrink()),
           // First launch: choose language, view and appearance. Afterwards the main screen,
           // rebuilt in full when the language changes (its text is read at build time).

@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../i18n/i18n.dart';
+import 'web_notify_stub.dart' if (dart.library.js_interop) 'web_notify_web.dart';
 
-/// Phone notifications for price alerts (Android). On the web the app shows alerts inside
-/// the page instead, so these calls do nothing there. Failures never break the app: the
-/// in-app banner still shows the alert.
+/// Phone notifications (Android) for price alerts and price changes. On the web, price
+/// alerts show inside the page, and price changes use browser notifications while the app
+/// is open in a tab. Failures never break the app: the page still shows the prices.
 class Notifications {
   Notifications._();
 
@@ -14,6 +15,8 @@ class Notifications {
   static bool _ready = false;
   static const _channelId = 'price_alerts';
   static const _alertId = 1;
+  static const _changeChannelId = 'price_changes';
+  static const _changeId = 2;
 
   /// Set to false in widget tests, which have no notification plugin.
   @visibleForTesting
@@ -60,19 +63,45 @@ class Notifications {
   }
 
   /// Show (or replace) the price-alert notification.
-  static Future<void> showAlert(String title, String body) async {
+  static Future<void> showAlert(String title, String body) =>
+      _show(_alertId, _channelId, t('alert.channelName'), t('alert.channelDesc'), title, body);
+
+  // --- Price changes: Android, or a browser with the Notification API ------------------
+
+  /// Whether price-change notifications can be shown here.
+  static bool get changeSupported => supported || webNotifySupported;
+
+  /// Whether they are allowed (Android permission, or the site's browser permission).
+  static Future<bool> changeEnabled() async => supported ? enabled() : webNotifyPermission() == 'granted';
+
+  /// The user blocked notifications for the site; only the browser's settings can undo it.
+  static bool get changeBlocked => !supported && webNotifyPermission() == 'denied';
+
+  /// Ask for permission. Only call after a button tap.
+  static Future<bool> requestChange() async => supported ? request() : await webNotifyRequest() == 'granted';
+
+  /// Show (or replace) the price-change notification.
+  static Future<void> showPriceChange(String title, String body) async {
+    if (!supported) {
+      webNotifyShow(title, body);
+      return;
+    }
+    await _show(_changeId, _changeChannelId, t('change.channelName'), t('change.channelDesc'), title, body);
+  }
+
+  static Future<void> _show(int id, String channelId, String channelName, String channelDesc, String title, String body) async {
     if (!supported) return;
     await init();
     await _safely(() async {
       await _plugin.show(
-        id: _alertId,
+        id: id,
         title: title,
         body: body,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            _channelId,
-            t('alert.channelName'),
-            channelDescription: t('alert.channelDesc'),
+            channelId,
+            channelName,
+            channelDescription: channelDesc,
             importance: Importance.high,
             priority: Priority.high,
           ),

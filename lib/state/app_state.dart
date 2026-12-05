@@ -12,6 +12,7 @@ import '../logic/analytics.dart';
 import '../logic/spices_board.dart';
 import '../services/background.dart';
 import '../services/notifications.dart';
+import '../services/price_change_alerts.dart';
 import '../services/usage_stats.dart';
 
 enum LoadState { loading, ready, error }
@@ -184,6 +185,8 @@ class AppState extends ChangeNotifier {
     }
     await _download(initial: true);
     await _checkDirect();
+    // The visitor sees the latest price now: no notification for it later.
+    if (settings.changeAlerts) markPriceChangeSeen(settings, comparison);
     _poll?.cancel();
     _poll = Timer.periodic(AppConfig.pollInterval, (_) => refresh());
   }
@@ -239,6 +242,7 @@ class AppState extends ChangeNotifier {
         notifyListeners();
       }
       final direct = await _checkDirect(force: manual);
+      if (updated || direct) await notifyPriceChange(settings, comparison);
       return updated || direct ? RefreshResult.updated : RefreshResult.unchanged;
     } on Object {
       return RefreshResult.failed;
@@ -267,9 +271,26 @@ class AppState extends ChangeNotifier {
     settings.alert = a;
     notifyListeners();
     if (a == null) {
-      await Background.cancel();
+      if (!settings.changeAlerts) await Background.cancel();
     } else if (await Notifications.enabled()) {
       await Background.schedule();
+    }
+  }
+
+  // --- Price-change notifications ------------------------------------------------------
+
+  bool get changeAlerts => settings.changeAlerts;
+
+  /// Turn price-change notifications on or off. Ask for permission first (after a tap); the
+  /// price on screen now counts as seen, so the first notification is for the next result.
+  Future<void> setChangeAlerts(bool on) async {
+    settings.changeAlerts = on;
+    if (on) markPriceChangeSeen(settings, comparison);
+    notifyListeners();
+    if (on) {
+      await Background.schedule();
+    } else if (alert == null) {
+      await Background.cancel();
     }
   }
 

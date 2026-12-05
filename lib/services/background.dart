@@ -14,11 +14,13 @@ import '../i18n/i18n.dart';
 import '../logic/alerts.dart';
 import '../logic/analytics.dart';
 import 'notifications.dart';
+import 'price_change_alerts.dart';
 
-// Android background check for price alerts, run by WorkManager about every 30 minutes
-// (Android may delay it to save battery). It reads the tiny status file and downloads the
-// prices only when they changed; if the website hasn't checked recently it also reads the
-// Spices Board's latest-price page. It notifies once per auction day.
+// Android background check for price alerts and price-change notifications, run by
+// WorkManager about every 30 minutes (Android may delay it to save battery). It reads the
+// tiny status file and downloads the prices only when they changed; if the website hasn't
+// checked recently it also reads the Spices Board's latest-price page. A price alert
+// notifies once per auction day; a price change once per newly published result.
 
 const _taskName = 'elakka-price-alert';
 
@@ -42,7 +44,7 @@ Future<void> checkPriceAlert() async {
   await prefs.reload(); // pick up changes made by the app since this isolate last ran
   final settings = Settings(prefs);
   final alert = settings.alert;
-  if (alert == null) return;
+  if (alert == null && !settings.changeAlerts) return;
   I18n.lang = I18n.parse(settings.lang);
 
   final repo = AuctionRepository(prefs);
@@ -58,7 +60,11 @@ Future<void> checkPriceAlert() async {
   final checked = DateTime.tryParse(status?.checkedAt ?? '');
   final stale = checked == null || DateTime.now().toUtc().difference(checked) > AppConfig.staleAfter;
   final extra = stale ? await repo.fetchUnpublished(data.valid) : const <AuctionRecord>[];
-  final latest = latestComparison(aggregateByDay(data.withExtra(extra).valid))?.latest;
+  final comparison = latestComparison(aggregateByDay(data.withExtra(extra).valid));
+
+  await notifyPriceChange(settings, comparison);
+
+  final latest = comparison?.latest;
   final hit = alertHit(alert, date: latest?.key, avg: latest?.avg);
   if (hit == null || hit.key == settings.alertNotified) return;
 
@@ -91,7 +97,8 @@ class Background {
 
   static Future<void> init() => _safely(() => Workmanager().initialize(backgroundDispatcher));
 
-  /// Start (or keep) the periodic check while an alert is set.
+  /// Start (or keep) the periodic check while a price alert or price-change notifications
+  /// are on.
   static Future<void> schedule() => _safely(() => Workmanager().registerPeriodicTask(
         _taskName,
         _taskName,
