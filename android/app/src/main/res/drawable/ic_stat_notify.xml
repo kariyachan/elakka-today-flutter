@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for notifications: a cardamom pod silhouette. Android draws only the
+     alpha of a small notification icon, so it must be white on transparent; a full-colour
+     launcher icon shows up as a solid blob. Referenced by name from
+     lib/services/notifications.dart and kept in release builds by res/raw/keep.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="-28">
+        <!-- Stem -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M11.2,1.6 h1.6 v3.2 h-1.6 z" />
+        <!-- Pod, with a ridge cut out (even-odd fill) -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M7.2,13 a4.8,8.6 0 1,0 9.6,0 a4.8,8.6 0 1,0 -9.6,0 z M12.1,6.2 Q14.6,13 12.1,19.8 Q13.4,13 12.1,6.2 z" />
+    </group>
+</vector>

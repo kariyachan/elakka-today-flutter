@@ -18,6 +18,13 @@ class Notifications {
   static const _changeChannelId = 'price_changes';
   static const _changeId = 2;
 
+  /// Status-bar icon (res/drawable/ic_stat_notify.xml): white on transparent, as Android
+  /// requires. The launcher icon would show as a solid dot.
+  static const _icon = 'ic_stat_notify';
+
+  /// Tint for the icon in the notification shade (the app's green).
+  static const _accent = Color(0xFF2F6B3A);
+
   /// Set to false in widget tests, which have no notification plugin.
   @visibleForTesting
   static bool enabledOnThisPlatform = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -42,7 +49,7 @@ class Notifications {
     if (!supported || _ready) return;
     _ready = await _safely(() async {
       await _plugin.initialize(
-        settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+        settings: const InitializationSettings(android: AndroidInitializationSettings(_icon)),
       );
       return true;
     }, false);
@@ -104,6 +111,8 @@ class Notifications {
             channelDescription: channelDesc,
             importance: Importance.high,
             priority: Priority.high,
+            icon: _icon,
+            color: _accent,
           ),
         ),
       );
