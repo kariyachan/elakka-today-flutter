@@ -3,15 +3,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/settings.dart';
 import '../i18n/i18n.dart';
+import '../services/notifications.dart';
 import '../state/app_state.dart';
 import 'about_page.dart';
 import 'theme.dart';
 import 'widgets/cardamom_art.dart';
+import 'widgets/change_notifications.dart';
 import 'widgets/common.dart';
 import 'widgets/stats_consent.dart';
 
-// First-run welcome (choose language, appearance and the Today view) and the Settings page,
-// which offers the same choices afterwards. Changes apply straight away.
+// First-run welcome (choose language, the Today view, appearance and price-change
+// notifications) and the Settings page, which offers the same choices afterwards. Changes
+// apply straight away.
 
 /// One option card: icon, title and a short description; highlighted when selected.
 class _OptionTile extends StatelessWidget {
@@ -121,6 +124,24 @@ class _StatsGroup extends StatelessWidget {
   }
 }
 
+/// Price-change notifications on the welcome screen: "Notify me" is selected to start with.
+/// The permission is asked for when the visitor taps "Get started"; afterwards the switch is
+/// in Settings.
+class _NotifyGroup extends StatelessWidget {
+  const _NotifyGroup({required this.on, required this.onChanged});
+
+  final bool on;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Group(title: t('change.title'), children: [
+      _OptionTile(icon: Icons.notifications_active_outlined, title: t('onboard.notifyOn'), subtitle: t('onboard.notifyOnDesc'), selected: on, onTap: () => onChanged(true)),
+      _OptionTile(icon: Icons.notifications_off_outlined, title: t('onboard.notifyOff'), subtitle: t('onboard.notifyOffDesc'), selected: !on, onTap: () => onChanged(false)),
+    ]);
+  }
+}
+
 /// Shown once, on the first launch.
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
@@ -131,6 +152,19 @@ class WelcomePage extends StatefulWidget {
 
 class _WelcomePageState extends State<WelcomePage> {
   ViewMode _view = ViewMode.simple;
+  bool _notify = true;
+  bool _starting = false;
+
+  /// Turn on price-change notifications if chosen (and allowed), then open the app. A refused
+  /// permission leaves them off; the visitor can try again in Settings.
+  Future<void> _start(AppState state) async {
+    if (_starting) return;
+    setState(() => _starting = true);
+    if (_notify && Notifications.changeSupported && await Notifications.requestChange()) {
+      await state.setChangeAlerts(true);
+    }
+    state.setView(_view);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -153,11 +187,12 @@ class _WelcomePageState extends State<WelcomePage> {
                 Text(t('onboard.subtitle'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: c.muted, height: 1.4)),
                 const SizedBox(height: 24),
                 _Choices(view: _view, onView: (v) => setState(() => _view = v)),
+                if (Notifications.changeSupported) _NotifyGroup(on: _notify, onChanged: (v) => setState(() => _notify = v)),
                 if (state.statsAvailable) const _StatsGroup(),
                 const SizedBox(height: 4),
                 SizedBox(
                   height: 50,
-                  child: FilledButton(onPressed: () => state.setView(_view), child: Text(t('onboard.start'), style: const TextStyle(fontSize: 16))),
+                  child: FilledButton(onPressed: _starting ? null : () => _start(state), child: Text(t('onboard.start'), style: const TextStyle(fontSize: 16))),
                 ),
                 const SizedBox(height: 14),
                 Footnote(t('common.published'), align: TextAlign.center),
@@ -189,6 +224,7 @@ class SettingsPage extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 560),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 _Choices(view: state.view ?? ViewMode.simple, onView: state.setView),
+                _Group(title: t('settings.notifications'), children: const [ChangeNotifications()]),
                 if (state.statsAvailable) const _StatsGroup(),
                 Divider(color: c.line),
                 ListTile(

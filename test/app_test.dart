@@ -10,6 +10,8 @@ import 'package:elakka_today/state/app_state.dart';
 import 'package:elakka_today/ui/widgets/cardamom_art.dart';
 import 'package:elakka_today/ui/widgets/skeleton.dart';
 import 'package:elakka_today/ui/widgets/startup_gate.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -77,6 +79,52 @@ void main() {
     expect(_text('across 2 auctioneers'), findsOneWidget);
     expect(_text('Auctioneers this day'), findsOneWidget);
     expect(tester.takeException(), isNull); // no layout overflow
+  });
+
+  group('first run: price-change notifications', () {
+    const channel = MethodChannel('dexterous.com/flutter/local_notifications');
+    late List<String> calls;
+
+    setUp(() {
+      Notifications.enabledOnThisPlatform = true;
+      AndroidFlutterLocalNotificationsPlugin.registerWith(); // as the app's plugin registrant does
+      calls = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        return switch (call.method) {
+          'initialize' || 'requestNotificationsPermission' => true, // the visitor taps Allow
+          'areNotificationsEnabled' => calls.contains('requestNotificationsPermission'),
+          _ => null,
+        };
+      });
+    });
+    tearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+
+    testWidgets('on by default: asks for permission on "Get started" and turns them on', (tester) async {
+      final state = await _pumpApp(tester, {'elakka.lang': 'en'});
+      await tester.scrollUntilVisible(find.text('Notify me when prices change'), 200);
+      expect(calls, isNot(contains('requestNotificationsPermission'))); // not before a tap
+      await tester.scrollUntilVisible(find.text('Get started'), 200);
+      await tester.tap(find.text('Get started'));
+      await tester.pumpAndSettle();
+      expect(calls, contains('requestNotificationsPermission'));
+      expect(state.changeAlerts, isTrue);
+      expect(state.settings.view, ViewMode.simple);
+    });
+
+    testWidgets('"Not now" leaves them off and asks nothing', (tester) async {
+      final state = await _pumpApp(tester, {'elakka.lang': 'en'});
+      await tester.scrollUntilVisible(find.text('Not now'), 200);
+      await tester.ensureVisible(find.text('Not now'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not now'));
+      await tester.scrollUntilVisible(find.text('Get started'), 200);
+      await tester.tap(find.text('Get started'));
+      await tester.pumpAndSettle();
+      expect(calls, isNot(contains('requestNotificationsPermission')));
+      expect(state.changeAlerts, isFalse);
+      expect(state.settings.view, ViewMode.simple);
+    });
   });
 
   testWidgets('simple view: big price, highest and lowest, each auction', (tester) async {
