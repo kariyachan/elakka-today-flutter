@@ -1,8 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Firebase Analytics adds the advertising ID permission; the app doesn't use it. -->
+    <!-- Firebase Analytics adds the advertising ID and Privacy Sandbox ad-services
+         permissions; the app doesn't use them (ad storage and ad user data consent stay off). -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
     <application
         android:label="Elakaya"
         android:name="${applicationName}"

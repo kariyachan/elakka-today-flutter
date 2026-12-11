@@ -3,7 +3,7 @@ description: "Elakaya: published small cardamom e-auction prices from the Spices
 publish_to: 'none'
 
 # Play Store needs the build number (after +) to go up with every upload.
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.0
