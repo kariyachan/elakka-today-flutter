@@ -81,6 +81,26 @@ void main() {
     });
   });
 
+  group('sync log', () {
+    SyncLogEntry entry(String at) => SyncLogEntry(at: at, success: true);
+
+    test('keeps only entries from today in IST, in order', () {
+      final log = [
+        entry('2026-12-11T15:30:00.000Z'), // 21:00 IST, 11-12
+        entry('2026-12-10T18:31:00.000Z'), // 00:01 IST, 11-12
+        entry('2026-12-10T18:29:00.000Z'), // 23:59 IST, 10-12
+        entry('2026-12-09T15:30:00.000Z'),
+        entry(''),
+      ];
+      final today = syncLogForToday(log, now: DateTime.utc(2026, 12, 11, 6));
+      expect(today.map((e) => e.at), ['2026-12-11T15:30:00.000Z', '2026-12-10T18:31:00.000Z']);
+    });
+
+    test('is empty when nothing ran today', () {
+      expect(syncLogForToday([entry('2026-12-09T15:30:00.000Z')], now: DateTime.utc(2026, 12, 11, 6)), isEmpty);
+    });
+  });
+
   group('calculator', () {
     test('parses user amounts', () {
       expect(parseAmount('1,250.5'), 1250.5);

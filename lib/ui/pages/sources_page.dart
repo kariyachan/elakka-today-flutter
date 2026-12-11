@@ -48,6 +48,7 @@ class _SourcesPageState extends State<SourcesPage> {
     };
     final flaggedRows = data.all.where((r) => r.status == 'invalid' || r.status == 'duplicate' || (_showCleaned && r.status == 'cleaned')).toList();
     final unpublished = data.valid.where((r) => r.isUnpublished).toList();
+    final todaysLog = syncLogForToday(data.syncLog);
 
     Widget fact(String label, String value) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -143,12 +144,12 @@ class _SourcesPageState extends State<SourcesPage> {
         ),
         const SizedBox(height: 12),
         SectionCard(
-          title: t('src.log'),
+          title: t('src.logToday'),
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-          child: data.syncLog.isEmpty
-              ? Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(t('src.logEmpty'), textAlign: TextAlign.center, style: TextStyle(color: c.muted)))
+          child: todaysLog.isEmpty
+              ? Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(t('src.logTodayEmpty'), textAlign: TextAlign.center, style: TextStyle(color: c.muted)))
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  for (final e in data.syncLog.take(30))
+                  for (final e in todaysLog)
                     Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),

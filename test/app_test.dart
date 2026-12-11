@@ -68,6 +68,8 @@ void main() {
     expect(find.byIcon(Icons.settings_outlined), findsNothing); // main screen not shown yet
 
     await tester.tap(find.text('Detailed'));
+    await tester.ensureVisible(find.text('Dark'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(state.themeMode, ThemeMode.dark);
@@ -79,6 +81,40 @@ void main() {
     expect(_text('across 2 auctioneers'), findsOneWidget);
     expect(_text('Auctioneers this day'), findsOneWidget);
     expect(tester.takeException(), isNull); // no layout overflow
+  });
+
+  testWidgets('first run: "Get started" is pinned at the top, no scrolling needed', (tester) async {
+    final state = await _pumpApp(tester, {'elakka.lang': 'en'});
+    expect(_text('Starting in 30s'), findsOneWidget);
+    await tester.tap(find.byTooltip('Get started'));
+    await tester.pumpAndSettle();
+    expect(state.settings.view, ViewMode.full);
+    expect(_text('Welcome to Elakaya'), findsNothing);
+  });
+
+  testWidgets('first run: opens by itself after 30 s without input, with Detailed view', (tester) async {
+    final state = await _pumpApp(tester, {'elakka.lang': 'en'});
+    await tester.pump(const Duration(seconds: 10));
+    expect(_text('Starting in 20s'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 19));
+    expect(state.settings.view, isNull); // still choosing
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(state.settings.view, ViewMode.full);
+    expect(_text('Welcome to Elakaya'), findsNothing);
+  });
+
+  testWidgets('first run: any tap restarts the 30 s countdown and keeps the choice', (tester) async {
+    final state = await _pumpApp(tester, {'elakka.lang': 'en'});
+    await tester.pump(const Duration(seconds: 20));
+    await tester.tap(find.text('Simple'));
+    await tester.pump();
+    expect(_text('Starting in 30s'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 20));
+    expect(state.settings.view, isNull); // 40 s in, but only 20 s since the tap
+    await tester.pump(const Duration(seconds: 11));
+    await tester.pumpAndSettle();
+    expect(state.settings.view, ViewMode.simple);
   });
 
   group('first run: price-change notifications', () {
@@ -109,7 +145,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(calls, contains('requestNotificationsPermission'));
       expect(state.changeAlerts, isTrue);
-      expect(state.settings.view, ViewMode.simple);
+      expect(state.settings.view, ViewMode.full); // Detailed is preselected
     });
 
     testWidgets('"Not now" leaves them off and asks nothing', (tester) async {
@@ -123,7 +159,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(calls, isNot(contains('requestNotificationsPermission')));
       expect(state.changeAlerts, isFalse);
-      expect(state.settings.view, ViewMode.simple);
+      expect(state.settings.view, ViewMode.full);
     });
   });
 

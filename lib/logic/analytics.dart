@@ -352,3 +352,13 @@ int compareNullable(double? a, double? b, {bool descending = false}) {
 }
 
 String isoDay(DateTime d) => '${d.year}-${_two(d.month)}-${_two(d.day)}';
+
+/// Sync log entries made on the IST day of [now] (default: now), in their original order.
+/// Entries with a missing or unreadable time are left out.
+List<SyncLogEntry> syncLogForToday(List<SyncLogEntry> log, {DateTime? now}) {
+  final today = todayIst(now);
+  return [
+    for (final e in log)
+      if (DateTime.tryParse(e.at) case final at? when todayIst(at) == today) e,
+  ];
+}
