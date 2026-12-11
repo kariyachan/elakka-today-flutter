@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Elakaya – Test guide for automation testing</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm;
+    @bottom-left { content: "Elakaya · Test guide v1.0 · 05-12-2026"; font: 8pt 'Segoe UI', sans-serif; color: #6b7280; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Segoe UI', sans-serif; color: #6b7280; } }
+  @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+  * { box-sizing: border-box; }
+  body { font: 10pt/1.5 'Segoe UI', 'Nirmala UI', Arial, sans-serif; color: #1f2933; margin: 0; }
+  .ml { font-family: 'Nirmala UI', 'Kartika', sans-serif; }
+  h1 { font-size: 22pt; color: #2F6B3A; margin: 0 0 6pt; }
+  h2 { font-size: 15pt; color: #2F6B3A; border-bottom: 1.5pt solid #2F6B3A; padding-bottom: 3pt; margin: 18pt 0 8pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; color: #1f2933; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt 16pt; padding: 0; }
+  li { margin: 0 0 2pt; }
+  code, .mono { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 8.8pt; background: #f1f5f0; padding: 0 2pt; border-radius: 2pt; }
+  pre { font-family: Consolas, monospace; font-size: 8.5pt; background: #f5f7f4; border: 0.6pt solid #d6dfd3; border-radius: 3pt; padding: 6pt 8pt; white-space: pre-wrap; margin: 0 0 8pt; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 8.8pt; }
+  th, td { border: 0.6pt solid #cfd8cc; padding: 3.5pt 5pt; vertical-align: top; text-align: left; }
+  th { background: #e8f0e5; color: #1f3d25; font-weight: 600; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .tc td:first-child { white-space: nowrap; font-weight: 600; color: #2F6B3A; }
+  .tc td:nth-child(5), .tc td:nth-child(6) { white-space: nowrap; }
+  .note { border-left: 3pt solid #2F6B3A; background: #f3f8f1; padding: 5pt 8pt; margin: 6pt 0 10pt; break-inside: avoid; }
+  .warn { border-left: 3pt solid #b7791f; background: #fdf6e7; padding: 5pt 8pt; margin: 6pt 0 10pt; break-inside: avoid; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover .sub { font-size: 13pt; color: #475569; margin-bottom: 18pt; }
+  .meta td:first-child { width: 34%; font-weight: 600; background: #f5f8f4; }
+  .toc ol { columns: 2; column-gap: 20pt; }
+  .pb { break-before: page; }
+  .small { font-size: 8.5pt; color: #4b5563; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>Elakaya</h1>
+  <div class="sub">Test guide for automation testing<br>Android app, web app and live auction page</div>
+  <table class="meta">
+    <tr><td>Document version</td><td>1.0, 05-12-2026</td></tr>
+    <tr><td>App version under test</td><td>1.0.0 (build 1), package <code>io.github.kariyachan.elakkatoday</code></td></tr>
+    <tr><td>Code baseline</td><td>Flutter app commit <code>babc029</code> (repo <code>kariyachan/elakka-today-flutter</code>)<br>Website and data commit <code>c0ed876</code> (repo <code>kariyachan/elakka-today</code>)</td></tr>
+    <tr><td>Platforms</td><td>Android 7.0+ (API 24+, targets API 36); current desktop and mobile browsers</td></tr>
+    <tr><td>Audience</td><td>QA automation engineers writing and running end-to-end tests</td></tr>
+    <tr><td>Status</td><td>Draft for QA. Notification wording and the default-on notification choice are pending Compliance review; Malayalam text is pending a native-speaker review.</td></tr>
+  </table>
+  <div class="toc">
+    <h3>Contents</h3>
+    <ol>
+      <li>Purpose and scope</li>
+      <li>Product overview</li>
+      <li>Environments, builds and URLs</li>
+      <li>How data flows and refreshes</li>
+      <li>Setting up a test environment</li>
+      <li>Automation approach and locators</li>
+      <li>Screens and controls</li>
+      <li>Test cases</li>
+      <li>Notifications: how to test</li>
+      <li>Live auction player: how to test</li>
+      <li>Expected calculations and formats</li>
+      <li>Non-functional checks</li>
+      <li>Known limitations</li>
+      <li>Reporting defects</li>
+      <li>Appendix: settings keys, data formats, commands</li>
+    </ol>
+  </div>
+</section>
+
+<h2 class="pb">1. Purpose and scope</h2>
+<p>This guide gives an automation tester what they need to design and run end-to-end tests for Elakaya: what the product does, where each build lives, how to make test data predictable, how to find controls, and a catalogue of test cases with expected results.</p>
+<h3>In scope</h3>
+<ul>
+  <li>Android app (release APK) and the Flutter web app at <code>https://elakka-today.web.app</code>.</li>
+  <li>The live auction player page (<code>live.html</code>), which both apps embed.</li>
+  <li>First-run setup, all five tabs, Settings, About, price alerts, price-change notifications, offline behaviour, language and theme.</li>
+</ul>
+<h3>Out of scope</h3>
+<ul>
+  <li>The React website's own pages (except <code>live.html</code> and the data files the apps read).</li>
+  <li>The data-sync GitHub workflow itself and the external scheduler (cron-job.org). Treat the published JSON files as the system boundary.</li>
+  <li>Play Store listing and signing (the current APK is signed with a debug key).</li>
+</ul>
+
+<h2>2. Product overview</h2>
+<p>Elakaya (<span class="ml">ഏലക്കായ</span>, Malayalam for cardamom) shows small-cardamom e-auction results published by the Spices Board of India: the latest volume-weighted average price, the change from the previous auction day, each auctioneer's results, comparisons and history. It also plays the Spices Board's official live auction stream from YouTube.</p>
+<ul>
+  <li><b>No account or sign-in.</b> All settings stay on the device (Android SharedPreferences, browser localStorage on the web).</li>
+  <li><b>No personal data is collected.</b> Optional anonymous usage statistics (Google Analytics for Firebase) are sent only if the user allows them.</li>
+  <li><b>Market information only.</b> The app must never show buy, sell or hold advice. Any wording that reads as advice is a defect.</li>
+  <li><b>Languages:</b> English (default) and Malayalam. <b>Themes:</b> follow the phone, light, dark.</li>
+  <li><b>View modes:</b> Simple (big latest price and a quick value check) and Detailed (charts, trends, auctioneers, history).</li>
+</ul>
+
+<h2>3. Environments, builds and URLs</h2>
+<table>
+  <thead><tr><th>Item</th><th>Where</th><th>Notes</th></tr></thead>
+  <tr><td>Web app (production)</td><td><code>https://elakka-today.web.app</code></td><td>Firebase Hosting, project <code>elakka-today</code>. Deployed by hand with <code>firebase deploy --only hosting</code>.</td></tr>
+  <tr><td>Website and data</td><td><code>https://kariyachan.github.io/elakka-today/</code></td><td>GitHub Pages. Hosts the data files and <code>live.html</code>.</td></tr>
+  <tr><td>Data files</td><td><code>…/data/auctions.json</code>, <code>…/data/status.json</code>, <code>…/data/sync-log.json</code></td><td>Formats in the appendix. The app adds <code>?t=&lt;minute&gt;</code> to defeat caches.</td></tr>
+  <tr><td>Live player page</td><td><code>…/live.html?lang=en|ml&amp;theme=light|dark&amp;centre=bodi|puttady</code></td><td>Embedded in a WebView (Android) or iframe (web).</td></tr>
+  <tr><td>Privacy policy</td><td><code>…/privacy.html</code></td><td>Linked from first-run setup, Settings and About.</td></tr>
+  <tr><td>Android APK</td><td><code>build/app/outputs/flutter-apk/app-release.apk</code> (about 55 MB)</td><td>Debug-signed release build. Uninstall any build signed with another key first.</td></tr>
+  <tr><td>Spices Board source</td><td><code>https://www.indianspices.com/marketing/price/domestic/daily-price-small.html</code></td><td>The Android app also reads <code>daily-price.html</code> directly when published data is stale (section 4).</td></tr>
+</table>
+<h3>Building locally</h3>
+<pre>flutter build apk --release --dart-define-from-file=dart_defines/firebase.json
+flutter build web --release --base-href / --no-wasm-dry-run --dart-define-from-file=dart_defines/firebase.json</pre>
+<p class="small"><code>dart_defines/firebase.json</code> holds the Firebase configuration. It is git-ignored; get it from the project's approved secrets store, never from chat or email. Without it the app builds and runs, but the usage-statistics choice is hidden.</p>
+<p><b>Pointing a build at test data:</b> add <code>--dart-define=SITE_URL=http://&lt;host&gt;:&lt;port&gt;/</code> (trailing slash required). The app then reads <code>data/*.json</code>, <code>live.html</code> and <code>privacy.html</code> from that address. This is the main hook for predictable automation (section 5).</p>
+
+<h2>4. How data flows and refreshes</h2>
+<ol>
+  <li>A GitHub workflow in the website repo reads the Spices Board results and publishes <code>data/*.json</code>. It runs every 20 minutes from 09:37 to 20:17 IST, Monday to Saturday, plus a full refresh at 21:00 IST daily. An external scheduler also triggers it every 15 minutes, 09:00–20:45 IST, Monday to Saturday.</li>
+  <li>On launch the app shows the cached copy at once (if any), then downloads <code>auctions.json</code>, <code>status.json</code> and <code>sync-log.json</code>. A failed download never replaces good cached data.</li>
+  <li>While open, the app checks the small <code>status.json</code> every <b>5 minutes</b> and downloads the full file only when <code>lastChangedAt</code> changes. The refresh button in the app bar runs the same check immediately.</li>
+  <li><b>Android only:</b> when <code>status.json</code>'s <code>checkedAt</code> is older than <b>15 minutes</b>, the app reads the Spices Board's latest-price page directly (at most once every <b>10 minutes</b> per device) and shows results the website hasn't published yet. The web app can't do this (the browser blocks reading another site).</li>
+  <li><b>Android background:</b> while a price alert or price-change notifications are on, WorkManager runs a check about every <b>30 minutes</b> (needs network; Android may delay it).</li>
+</ol>
+<div class="note">Averages are volume-weighted: Σ(avg × sold) ÷ Σ sold, across all valid records of a day. Records with status <code>ok</code> or <code>cleaned</code> are valid; <code>invalid</code> and <code>duplicate</code> are excluded. See section 11.</div>
+
+<h2>5. Setting up a test environment</h2>
+<h3>5.1 Predictable data with a fixture server</h3>
+<p>Live data changes several times a day, so assertions on prices will break. Serve fixed files instead:</p>
+<ol>
+  <li>Create a folder with <code>data/auctions.json</code>, <code>data/status.json</code>, <code>data/sync-log.json</code>, and copies of <code>live.html</code> and <code>privacy.html</code> from the website repo's <code>public/</code> folder.</li>
+  <li>Serve it, for example <code>python -m http.server 8099 --bind 0.0.0.0 --directory fixtures</code>.</li>
+  <li>Build with <code>--dart-define=SITE_URL=http://&lt;host&gt;:8099/</code>. For an Android emulator the host is <code>10.0.2.2</code>; for a real device use the PC's LAN address. Cleartext HTTP to a LAN address may be blocked by Android's network security policy; if so, serve over HTTPS or use <code>adb reverse tcp:8099 tcp:8099</code> with <code>http://localhost:8099/</code>.</li>
+  <li>To test "new result published", replace <code>auctions.json</code> and change <code>lastChangedAt</code> in both files; the open app picks it up within 5 minutes, or at once with the refresh button.</li>
+</ol>
+<p>A minimal fixture (the same data the project's widget tests use; expected values in section 11):</p>
+<pre>// data/auctions.json
+{ "fetchedAt": "2026-11-30T14:28:00.000Z", "lastChangedAt": "2026-11-30T14:28:00.000Z",
+  "auctioneers": ["IDUKKI Dist.TRADITIONAL CARDAMOM PRODUCER COMPANY Ltd",
+                  "Spice More Trading Company, Kumily", "Earlier Auctioneer"],
+  "rows": [
+    ["5970", "2026-11-30", 1, 230, 88671, 86731.8, 3331, 2252, 2872.81, "ok"],
+    ["5969", "2026-11-30", 0, 209, 51328.2, 49731, 3364, 2487, 2876.8, "ok"],
+    ["5968", "2026-11-28", 2, 200, 50000, 48000, 3300, 2400, 2873.45, "ok"] ] }
+
+// data/status.json
+{ "checkedAt": "2026-12-01T06:00:00.000Z", "lastChangedAt": "2026-11-30T14:28:00.000Z",
+  "result": "unchanged" }</pre>
+<p class="small">Row columns: id, date (YYYY-MM-DD), auctioneer index, lots, arrived kg, sold kg, max ₹/kg, min ₹/kg, avg ₹/kg, status, optional list of issue notes. Use made-up auctioneer names in new fixtures if you prefer; the data is public market information, not personal data.</p>
+<div class="warn">On Android, an old <code>checkedAt</code> (more than 15 minutes) makes the app also read the real Spices Board page and mix in live results. For fully fixed data, set <code>checkedAt</code> to a recent time during the run, or run the device without internet except to the fixture server.</div>
+
+<h3>5.2 Resetting app state</h3>
+<ul>
+  <li><b>Android:</b> <code>adb shell pm clear io.github.kariyachan.elakkatoday</code> (clears settings, cache and notification permission state on most devices). Reinstalling also works.</li>
+  <li><b>Web:</b> clear the site's localStorage (keys start with <code>flutter.</code>, for example <code>flutter.elakka.view</code>), unregister the service worker, then reload. In Playwright, use a fresh browser context per test.</li>
+  <li><b>Skip first-run setup:</b> pre-set <code>elakka.view</code> to <code>simple</code> or <code>full</code> (web: <code>localStorage["flutter.elakka.view"] = "\"simple\""</code>, a JSON-encoded string).</li>
+</ul>
+<p>All settings keys are listed in the appendix.</p>
+
+<h2>6. Automation approach and locators</h2>
+<h3>6.1 Recommended tools</h3>
+<table>
+  <thead><tr><th>Target</th><th>Tool</th><th>Why</th></tr></thead>
+  <tr><td>Android, app screens</td><td>Flutter <code>integration_test</code> (Dart), or Appium with the Flutter driver</td><td>Flutter draws its own widgets, so native UiAutomator sees little. <code>integration_test</code> can find widgets by text, type, icon and key.</td></tr>
+  <tr><td>Android, system UI</td><td>Appium UiAutomator2, or <code>adb</code></td><td>Notification permission dialog, notification shade, app info screens.</td></tr>
+  <tr><td>Web app</td><td>Playwright (or Selenium) with Flutter semantics turned on</td><td>Flutter web paints to a canvas. Turn on the semantics tree first (6.3), then locate by accessible name and role.</td></tr>
+  <tr><td>Live page alone</td><td>Playwright against <code>live.html</code></td><td>Plain HTML; stable ids such as <code>#frame</code>, <code>#tabs</code>, <code>#captionText</code>.</td></tr>
+  <tr><td>Logic and widgets</td><td>Existing <code>flutter test</code> suite</td><td>56 unit and widget tests already run in CI (6.4).</td></tr>
+</table>
+<h3>6.2 Locators</h3>
+<p>The app has very few widget keys, so automation should use visible text, icons and semantics labels (listed in section 7). Text-based locators break when wording changes and differ between English and Malayalam, so:</p>
+<ul>
+  <li>Run functional suites in English. Run a separate, smaller Malayalam suite that checks layout and that no raw keys (such as <code>change.title</code>) or <code>{placeholders}</code> appear.</li>
+  <li>Ask the development team to add <code>Key</code>/<code>ValueKey</code> or <code>Semantics(identifier: …)</code> to the controls you automate. Raise this as a testability request listing the controls you need.</li>
+</ul>
+<h3>6.3 Flutter web: turning on semantics</h3>
+<p>Flutter web keeps an off-screen button labelled "Enable accessibility" (element <code>flt-semantics-placeholder</code>). Click it once after load; Flutter then builds a DOM tree of <code>flt-semantics</code> nodes with roles and labels that Playwright can query, for example <code>page.getByRole('button', { name: 'Get started' })</code>. Wait for the start-up splash to finish first (section 7.1).</p>
+<h3>6.4 Existing automated tests and CI</h3>
+<ul>
+  <li><code>flutter analyze lib test</code> must report no issues; <code>flutter test</code> runs 56 tests (formatting, figures, calculator, alerts, price-change notifications, text keys, live centre, usage statistics, first-run setup, splash).</li>
+  <li>GitHub Actions workflow "Test web app" runs analyze, test and a web release build on every push and pull request to <code>main</code>. It does not deploy.</li>
+  <li><code>node tool/check_keys.mjs</code> checks every text key exists in English and Malayalam.</li>
+</ul>
+
+<h2 class="pb">7. Screens and controls</h2>
+<p>English labels as shown in the app. Malayalam equivalents come from the same text keys.</p>
+
+<h3>7.1 Start-up and first run</h3>
+<ul>
+  <li><b>Splash:</b> a bee flies to a cardamom flower over the app, with "Elakaya" and "Fetching the latest auction prices…" (also the semantics label). It fades after about 1.8–2.5 s. Wait for it to disappear before interacting.</li>
+  <li><b>Welcome screen</b> (shown while <code>elakka.view</code> is unset): title "Welcome to Elakaya", then these groups of option tiles (tiles expose <i>button</i> and <i>selected</i> semantics):
+    <ul>
+      <li>"Language": "English" (default) / "<span class="ml">മലയാളം</span>". Applies immediately.</li>
+      <li>"How would you like to see prices?": "Simple" (default) / "Detailed".</li>
+      <li>"Appearance": "Same as my phone" (default) / "Light" / "Dark". Applies immediately.</li>
+      <li>"Price change notifications": "Notify me when prices change" (<b>selected by default</b>) / "Not now". Hidden where the platform can't show notifications.</li>
+      <li>"Usage statistics" (only in builds with Firebase configuration): "Allow" / "No thanks" (neither selected at first), "Privacy policy" link.</li>
+      <li>Button "Get started". With "Notify me" selected it first asks for notification permission.</li>
+    </ul></li>
+</ul>
+
+<h3>7.2 App shell</h3>
+<ul>
+  <li><b>App bar:</b> logo, "Elakaya", refresh icon (tooltip "Check for new results"), gear icon (tooltip "Settings"). There is no overflow (⋮) menu.</li>
+  <li><b>Pull to refresh</b> does the same as the refresh icon. Both show a 2-second snackbar: "Prices updated", "No new results yet" or "Couldn’t check just now; showing saved prices".</li>
+  <li><b>Bottom bar tabs:</b> "Today", "Auctions", "Compare", "History", "Sources". Each tab has semantics <i>button</i>, <i>selected</i> and its name as label (best locator).</li>
+  <li><b>Above the page:</b> offline banner "You’re offline. Showing prices saved on this device (last checked {time})."; price-alert banner; usage-statistics prompt card (if not answered: "No thanks" / "Allow").</li>
+  <li><b>Loading:</b> skeleton shaped like the current tab. <b>Error</b> (no cache, download failed): "Auction data is unavailable", "Something went wrong while loading it. Please try again.", button "Try again". <b>Empty:</b> "No validated auction results are available yet."</li>
+</ul>
+
+<h3>7.3 Today tab, Simple view</h3>
+<ol>
+  <li>Hero: "Latest cardamom auction price", date and weekday, "Prices updated {time}", average rounded to the rupee, "per kg (average)", change line ("▲ Up ₹X from the previous auction (DD-MM-YYYY)" / "▼ Down ₹X …" / "Same as the previous auction (…)", X rounded to the rupee), badge "Published auction results · not live bidding".</li>
+  <li>Tiles "Highest" and "Lowest" (day max and min, rupee-rounded).</li>
+  <li>Auctions card: "From {n} auction(s) on this day.", one row per auction (auctioneer, "Average ₹X", "Low ₹X · High ₹X", "Result found {time}" if known), "This week’s average: ₹X (Y% higher/lower than last week)".</li>
+  <li>Live card (section 10).</li>
+  <li>Value check: "How much for my cardamom?", field "How many kg do you have?" (suffix kg, saved). Empty: "Type the kg above to see the value." Invalid: "Enter a quantity above 0 and up to 10,00,000 kg." Valid: "About ₹…", "at the latest average of ₹X.XX/kg", and values at the lowest, average and highest prices.</li>
+  <li>Price alert card (7.6).</li>
+  <li>Buttons "Share price on WhatsApp" and "See charts and full details" (switches to Detailed and saves it).</li>
+  <li>Disclaimer footer.</li>
+</ol>
+
+<h3>7.4 Today tab, Detailed view</h3>
+<ol>
+  <li>"Today’s market", "Latest auction: DD-MM-YYYY", badge, button "Share on WhatsApp".</li>
+  <li>Hero: "Average price" ₹ with 2 decimals "/kg"; "Auction on {Weekday, DD-MM-YYYY} · Prices updated {time}"; change pill "▲/▼/• ₹change (pct%)" with 2 decimals; "vs ₹X on DD-MM-YYYY" or "No earlier auction to compare"; "by {auctioneer}" or "across {n} auctioneers"; "Weighted by quantity sold, across all auctions that day"; "{n}-day trend" with sparkline (semantics "Daily average price over the last {n} auction days"); "Day range" Low / Avg / High; "Auctioneers this day" rows ("{x.x}% of volume" when 2 or more, "Sold {n} kg", Low/Avg/High with 2 decimals).</li>
+  <li>Live card, full calculator (7.5), price alert card (7.6).</li>
+  <li>"This week in the market" (when data exists): weekly average and change vs last week (or "No auctions in the previous 7 days"), High and Low with dates, "Daily average, this week" rows, disclaimer.</li>
+  <li>Footnote with "Source last checked {time}".</li>
+</ol>
+
+<h3>7.5 Selling value estimate (full calculator)</h3>
+<ul>
+  <li>"Quantity" field (kg, saved) with quick picks "10", "25", "50", "100". Invalid quantity: red outline only, no message.</li>
+  <li>"Price to use": "Today’s average" (default), "7-day average", "Today’s high", "Today’s low", "My own price" (shows "Price (₹ per kg)", pre-filled with the average). Options without a price are hidden. The choice is not saved.</li>
+  <li>"Charges (optional)" in % (saved). Above 100: "Charges must be between 0 and 100%."</li>
+  <li>Empty quantity: "Enter a quantity in kg to see the estimate." Bad price: "Enter a price above ₹0 per kg."</li>
+  <li>Result: "Estimated value" (or "Estimated value after charges"), "{kg} kg × ₹P/kg" and gross, "Less charges ({pct}%) − ₹…", values at today’s lowest, average and highest prices (after charges when set), "Prices from the auction on DD-MM-YYYY.", disclaimer.</li>
+  <li>Input rules: commas and spaces are ignored; accepted forms match <code>^\d*\.?\d+$</code> (so "1,250.5" and ".5" are valid; "5.", "-5", "1e3" are not). Limits: kg &gt; 0 and ≤ 10,00,000; price &gt; 0 and ≤ 1,00,000; charges 0–100.</li>
+</ul>
+
+<h3>7.6 Price alert card</h3>
+<ul>
+  <li>"Price alert" / "Get a reminder when the latest auction average reaches your price", "Latest auction average: ₹X (DD-MM-YYYY)".</li>
+  <li>Edit mode: "At or above (₹ per kg)", "At or below (₹ per kg)", "Fill one or both.", "Save alert" (and "Cancel" when editing an existing alert).</li>
+  <li>Errors: none filled "Enter at least one price."; out of range or not a number "Enter a price above ₹0 and up to ₹1,00,000 per kg."; below ≥ above "The “at or below” price must be lower than the “at or above” price." Saved values are rounded to whole rupees.</li>
+  <li>Saved mode: "Alert on: at or above ₹X · at or below ₹Y", "Change", "Remove".</li>
+  <li>Notification status (only with an alert): web "On the web, alerts show at the top of the page when you open it. Install the Android app to get notifications."; Android without permission "Turn on notifications"; Android with permission "✓ Notifications are on. Checked in the background about every 30 minutes…".</li>
+  <li>Hit rule: latest day average rounded to the rupee (.5 rounds up) ≥ above, or ≤ below. Banner: "Price alert: the latest auction average of ₹X (DD-MM-YYYY) is at or above your alert price of ₹T." (or "at or below"), button "OK" dismisses it for that day and target.</li>
+  <li>Android notification: title "Cardamom average ₹X: at or above ₹T", body "Latest published auction average on DD-MM-YYYY. Tap to see the results."</li>
+</ul>
+
+<h3>7.7 Auctions tab</h3>
+<ul>
+  <li>"Auction results" (or the auctioneer's name when filtered). Filters: quick range "Latest day", "7D", "30D", "90D", "1Y", "All" (default); "From" and "To" date buttons (DD-MM-YYYY, 2014 to latest); "Clear"; "Auctioneer" dropdown ("All auctioneers"); switch "Show excluded records".</li>
+  <li>Tiles: "Records", "Weighted average" (2 decimals), "Range (min – max)", "Total sold" ("of {qty} arrived").</li>
+  <li>"Auctioneer-wise results" with sort: "Newest first" (default), "Oldest first", "Highest average", "Lowest average", "Highest maximum", "Most sold", "Auctioneer A–Z". Cards show name, "#id", status pill for cleaned/invalid/duplicate (tooltip lists issues), average, change vs the auctioneer's previous auction, range bar, "Lots n", "Sold n kg · x.x%". Excluded records are faded.</li>
+  <li>25 rows per page: "Page {p} of {c} · {total} records", "Previous", "Next". Empty: "No auction results match these filters."</li>
+</ul>
+
+<h3>7.8 Compare tab</h3>
+<ul>
+  <li>"Auctioneer comparison", mode "Single auction day" (default) / "Date range".</li>
+  <li>Day mode: "← Previous auction" / "Next auction →" (tooltips; disabled at the ends), "Auction date" (default latest). Range mode: From/To (default one year), chips "30 days", "90 days", "1 year" (default), "3 years".</li>
+  <li>"Top by average price" podium, tiles "Auctioneers", "Gap between highest and lowest average" ("Needs two or more auctioneers" with one), "Total sold"; chart (bar chart per auctioneer for a day, monthly lines for the top 5 by quantity for a range); "Auctioneer leaderboard" with sort ("Highest average" default) and "Source records" (opens Auctions with the same dates).</li>
+  <li>Empty: "No published auction results for DD-MM-YYYY." with "Go to {date}"; range "No auction results in this date range."</li>
+</ul>
+
+<h3>7.9 History tab</h3>
+<ul>
+  <li>"Price history". Chips "3M", "1Y", "3Y" (default), "5Y", "All" (from 01-01-2014); From/To; "Period": "Daily", "Weekly", "Monthly" (default), "Quarterly", "Yearly"; auctioneer; "Clear".</li>
+  <li>Overview (weighted average, % change first to last period, "{n} auction results", sparkline, range), tiles "Highest price", "Lowest price", "Total sold", "{Period} price trend" chart with chips "Range band" and "Volume", "Year-on-year monthly average" (two latest years selected), "{Period} figures" table (20 per page). Empty: "No auction results in this range."</li>
+</ul>
+
+<h3>7.10 Sources tab</h3>
+<ul>
+  <li>"Data &amp; sources". "Data status": "Up to date" / "Not checked recently" / "Last check failed" / "Status unknown", "Last checked …", "New results last arrived", "Full archive last downloaded".</li>
+  <li>Tiles "Records stored", "Used in figures", "Flagged records" ("{c} cleaned · {i} invalid · {d} duplicate"); "Source" card (Publisher, Dataset, URL, Type, Coverage); "How figures are calculated"; "Full downloads and failures" (30 latest, "success"/"failed"; empty "No sync history recorded."); "Flagged records" with switch "Include cleaned ({n})" (empty "No flagged records.").</li>
+</ul>
+
+<h3>7.11 Settings and About</h3>
+<ul>
+  <li><b>Settings</b> (gear icon): "Language", "How would you like to see prices?", "Appearance", <b>"Notifications"</b> (switch "Price change notifications" with status text), "Usage statistics", "About &amp; sources".</li>
+  <li>Notification status texts: Android on "On. Checked in the background about every 30 minutes, even when the app is closed…"; web on "On. Notifications appear while Elakaya is open in a browser tab, even a background one. They stop when the tab is closed."; blocked "Notifications are blocked for Elakaya. Allow them in your browser or phone settings, then turn this on again."; unsupported "This browser can’t show notifications. New prices still appear on this page."</li>
+  <li><b>About</b> ("About Elakaya"): what the app does, "Open the Spices Board price page", how figures are calculated, data, privacy ("Read the full privacy policy"), disclaimer, "Version 1.0.0".</li>
+</ul>
+
+<h3>7.12 Locators available today</h3>
+<table>
+  <thead><tr><th>Locator</th><th>Where</th></tr></thead>
+  <tr><td>Semantics label = tab name, button, selected</td><td>Bottom bar tabs (<code>glass_nav.dart</code>)</td></tr>
+  <tr><td><code>ValueKey('tab-0')</code> … <code>'tab-4'</code></td><td>Scrollable body of each tab (<code>home_page.dart</code>)</td></tr>
+  <tr><td><code>ValueKey(&lt;auctioneer or ''&gt;)</code></td><td>Auctioneer dropdown (<code>controls.dart</code>)</td></tr>
+  <tr><td>Tooltips</td><td>"Check for new results", "Settings", "← Previous auction", "Next auction →", record issue lists</td></tr>
+  <tr><td>Chart semantics labels</td><td>"Daily average price over the last {n} auction days", "Price spread from {min} to {max}, average {avg}", "Bar chart of average price per auctioneer", "Line chart of monthly average price per auctioneer", "{period} average, maximum and minimum price with quantity sold", "Monthly average price compared across selected years"</td></tr>
+  <tr><td>Option tiles and segmented buttons</td><td>button + selected semantics, label = visible text</td></tr>
+  <tr><td>Everything else</td><td>Visible text (no keys on buttons, fields or calculators)</td></tr>
+</table>
+
+<h2 class="pb">8. Test cases</h2>
+<p>Priority: <b>P1</b> must pass for release, <b>P2</b> important, <b>P3</b> nice to have. Platform: <b>A</b> Android, <b>W</b> web, <b>A/W</b> both. Unless stated, use the fixture data from 5.1, English, Simple view, and a fresh install.</p>
+
+<h3>8.1 First run and start-up</h3>
+<table class="tc">
+  <thead><tr><th>ID</th><th>Scenario and steps</th><th>Expected result</th><th>Data</th><th>Plat.</th><th>Pri.</th></tr></thead>
+  <tr><td>ONB-01</td><td>Fresh install; launch.</td><td>Bee splash, then the welcome screen. English, Simple, "Same as my phone" and "Notify me when prices change" are selected; neither usage option is selected.</td><td>—</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>ONB-02</td><td>Tap "<span class="ml">മലയാളം</span>".</td><td>Welcome text switches to Malayalam at once; no raw keys or {placeholders}.</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>ONB-03</td><td>Tap "Dark", then "Light".</td><td>Theme changes at once each time.</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>ONB-04</td><td>Keep "Notify me"; tap "Get started"; allow the permission prompt.</td><td>Prompt appears only after the tap. App opens the Simple view. Settings → Notifications switch is on with the "On…" status. <code>elakka.changeAlerts</code> = <code>on</code>.</td><td>—</td><td>A (13+), W</td><td>P1</td></tr>
+  <tr><td>ONB-05</td><td>Keep "Notify me"; tap "Get started"; deny the prompt.</td><td>App still opens. Switch in Settings is off and shows the "blocked" text.</td><td>—</td><td>A (13+), W</td><td>P1</td></tr>
+  <tr><td>ONB-06</td><td>Select "Not now"; tap "Get started".</td><td>No permission prompt. Switch off. <code>elakka.changeAlerts</code> unset.</td><td>—</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>ONB-07</td><td>Select "Detailed"; "Get started".</td><td>Detailed view opens; relaunch keeps Detailed and skips the welcome screen.</td><td>—</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>ONB-08</td><td>Firebase-configured build: answer "Allow" / "No thanks" on the welcome screen.</td><td>Choice saved (<code>elakka.stats</code> granted/denied); the usage prompt card does not appear on the Today tab.</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>ONB-09</td><td>Skip the usage question; "Get started".</td><td>Usage prompt card appears above the Today content until answered.</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>ONB-10</td><td>Turn on "Remove animations" (Android) / reduced motion (OS); launch.</td><td>A still splash for about 0.6 s, then the app.</td><td>—</td><td>A/W</td><td>P3</td></tr>
+  <tr><td>ONB-11</td><td>Launch on a slow network (throttle to 3G).</td><td>Splash disappears within about 2.5 s after the first frame; page skeleton shows until prices arrive.</td><td>—</td><td>A/W</td><td>P2</td></tr>
+</table>
+
+<h3>8.2 Data loading, refresh and offline</h3>
+<table class="tc">
+  <thead><tr><th>ID</th><th>Scenario and steps</th><th>Expected result</th><th>Data</th><th>Plat.</th><th>Pri.</th></tr></thead>
+  <tr><td>DAT-01</td><td>Open the app with the fixture.</td><td>Today shows 30-11-2026 data; Detailed average ₹2,874.26 "across 2 auctioneers".</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>DAT-02</td><td>Tap refresh with unchanged data.</td><td>Snackbar "No new results yet".</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>DAT-03</td><td>Publish a new day in the fixture (change <code>lastChangedAt</code>); tap refresh.</td><td>Snackbar "Prices updated"; new date and figures.</td><td>Fixture v2</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>DAT-04</td><td>As DAT-03 but wait without tapping.</td><td>New data appears within about 5 minutes.</td><td>Fixture v2</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>DAT-05</td><td>Pull down on the Today tab.</td><td>Same behaviour as the refresh icon.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>DAT-06</td><td>Load once, go offline, relaunch.</td><td>Cached prices show with the offline banner "You’re offline. Showing prices saved on this device (last checked …)."</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>DAT-07</td><td>Fresh install offline.</td><td>"Auction data is unavailable" with "Try again"; going online and tapping it loads data.</td><td>—</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>DAT-08</td><td>Tap refresh while offline.</td><td>"Couldn’t check just now; showing saved prices"; cached data kept.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>DAT-09</td><td>Serve an <code>auctions.json</code> with HTTP 500 or invalid JSON after a good load.</td><td>Good cached data is not replaced.</td><td>Broken file</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>DAT-10</td><td>Fixture with no valid rows (all <code>invalid</code>).</td><td>"No validated auction results are available yet."</td><td>Edge</td><td>A/W</td><td>P3</td></tr>
+  <tr><td>DAT-11</td><td>Records with status <code>invalid</code>/<code>duplicate</code> on the latest day.</td><td>Excluded from averages; visible only with "Show excluded records" (faded, with status pill).</td><td>Edge</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>DAT-12</td><td>Android, <code>checkedAt</code> older than 15 min, Spices Board shows a newer result.</td><td>The newer result appears before the website publishes it ("Result found {time}").</td><td>Live</td><td>A</td><td>P3</td></tr>
+</table>
+
+<h3>8.3 Today tab</h3>
+<table class="tc">
+  <thead><tr><th>ID</th><th>Scenario and steps</th><th>Expected result</th><th>Data</th><th>Plat.</th><th>Pri.</th></tr></thead>
+  <tr><td>TOD-01</td><td>Simple view hero.</td><td>Date 30-11-2026 with weekday, average ₹2,874 (rupee), change line vs 28-11-2026, badge "Published auction results · not live bidding".</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>TOD-02</td><td>Simple "Highest"/"Lowest" tiles.</td><td>₹3,364 and ₹2,252 (day max/min across valid records).</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>TOD-03</td><td>Simple auctions card.</td><td>"From 2 auctions on this day." with one row per auctioneer.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>TOD-04</td><td>Detailed hero.</td><td>₹2,874.26/kg, change pill "▲ ₹0.81 (0.03%)", "vs ₹2,873.45 on 28-11-2026", "across 2 auctioneers", rows with "% of volume".</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>TOD-05</td><td>Only one auction day in data.</td><td>Detailed shows "No earlier auction to compare"; Simple shows no change amount.</td><td>Edge</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>TOD-06</td><td>Simple: tap "See charts and full details".</td><td>Detailed view opens and stays after relaunch.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>TOD-07</td><td>Tap "Share price on WhatsApp" / "Share on WhatsApp".</td><td>WhatsApp (or wa.me) opens with text: "Cardamom auction price · 30-11-2026", "Average: ₹2,874.26/kg (▲ …)", high/low, auctions, note and site link.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>TOD-08</td><td>Check all wording on Today.</td><td>No buy/sell/hold advice anywhere; disclaimer shown.</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+</table>
+
+<h3>8.4 Calculators</h3>
+<table class="tc">
+  <thead><tr><th>ID</th><th>Scenario and steps</th><th>Expected result</th><th>Data</th><th>Plat.</th><th>Pri.</th></tr></thead>
+  <tr><td>CAL-01</td><td>Simple value check: type 50.</td><td>"About ₹1,43,713" (50 × 2,874.2641 = 1,43,713.20, rupee-rounded) "at the latest average of ₹2,874.26/kg"; low/avg/high values.</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>CAL-02</td><td>Type 0, -5, 1000001, "abc".</td><td>"Enter a quantity above 0 and up to 10,00,000 kg."</td><td>—</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>CAL-03</td><td>Type "1,250.5" and ".5".</td><td>Both accepted.</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CAL-04</td><td>Clear the field.</td><td>"Type the kg above to see the value."</td><td>—</td><td>A/W</td><td>P3</td></tr>
+  <tr><td>CAL-05</td><td>Full calculator: quick pick "25".</td><td>Quantity 25, "25" highlighted, "25 kg × ₹2,874.26/kg" with gross ₹71,856.60 (the unrounded average 2,874.2641 is used; see B-06).</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>CAL-06</td><td>Charges 2.5%.</td><td>With 25 kg: "Less charges (2.5%) − ₹1,796.42", "Estimated value after charges ₹70,060.18"; rate rows are net values.</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>CAL-07</td><td>Charges 101.</td><td>"Charges must be between 0 and 100%."</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CAL-08</td><td>Charges "abc" or "-5".</td><td>Today: treated as 0% with no message (see 8.10, B-01). Log the observed behaviour.</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CAL-09</td><td>"My own price" with 0, empty, 100001.</td><td>"Enter a price above ₹0 per kg."</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CAL-10</td><td>Each "Price to use" option.</td><td>Estimate uses that price; options without data are hidden.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CAL-11</td><td>Enter kg and charges; relaunch.</td><td>kg and charges kept; price choice back to "Today’s average".</td><td>—</td><td>A/W</td><td>P3</td></tr>
+  <tr><td>CAL-12</td><td>Amounts ending in .5 paise (choose kg and price so gross has a third decimal of 5).</td><td>Rounding matches between Android and web (record the result).</td><td>Edge</td><td>A/W</td><td>P3</td></tr>
+</table>
+
+<h3>8.5 Price alert</h3>
+<table class="tc">
+  <thead><tr><th>ID</th><th>Scenario and steps</th><th>Expected result</th><th>Data</th><th>Plat.</th><th>Pri.</th></tr></thead>
+  <tr><td>ALT-01</td><td>Save with both fields empty.</td><td>"Enter at least one price."</td><td>—</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>ALT-02</td><td>Above = 0 / 100001 / "abc".</td><td>"Enter a price above ₹0 and up to ₹1,00,000 per kg."</td><td>—</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>ALT-03</td><td>Above 2800, below 2900.</td><td>"The “at or below” price must be lower than the “at or above” price."</td><td>—</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>ALT-04</td><td>Above 2800 (latest avg ₹2,874).</td><td>Saved "Alert on: at or above ₹2,800"; green banner "Price alert: the latest auction average of ₹2,874 (30-11-2026) is at or above your alert price of ₹2,800."</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>ALT-05</td><td>Above 2874 (equal after rounding).</td><td>Hit (equal counts).</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>ALT-06</td><td>Below 2900.</td><td>Red banner "… at or below your alert price of ₹2,900."</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>ALT-07</td><td>Tap "OK" on the banner; relaunch.</td><td>Banner stays hidden for that day and target; returns for a new day or new target.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>ALT-08</td><td>"Change", edit, "Save alert"; then "Remove".</td><td>Values update; Remove returns to edit mode and hides the banner.</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>ALT-09</td><td>Android: alert saved, tap "Turn on notifications", allow.</td><td>Test notification "Price alerts are on"; status "✓ Notifications are on…".</td><td>—</td><td>A</td><td>P1</td></tr>
+  <tr><td>ALT-10</td><td>Android: alert met by newly published data while the app is closed; force the background job (9.4).</td><td>One notification "Cardamom average ₹X: at or above ₹T"; none repeated for the same day.</td><td>Fixture v2</td><td>A</td><td>P1</td></tr>
+  <tr><td>ALT-11</td><td>Web with an alert saved.</td><td>Footnote "On the web, alerts show at the top of the page when you open it…"; no system notification.</td><td>—</td><td>W</td><td>P2</td></tr>
+  <tr><td>ALT-12</td><td>Enter 2,850.6 and save.</td><td>Saved as ₹2,851 (whole rupees).</td><td>—</td><td>A/W</td><td>P3</td></tr>
+</table>
+
+<h3>8.6 Price change notifications</h3>
+<table class="tc">
+  <thead><tr><th>ID</th><th>Scenario and steps</th><th>Expected result</th><th>Data</th><th>Plat.</th><th>Pri.</th></tr></thead>
+  <tr><td>CHG-01</td><td>Settings → turn the switch on, allow.</td><td>Confirmation notification "Price change notifications are on"; status "On…". No notification for the result already on screen.</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>CHG-02</td><td>Switch on; publish a new day (up ₹57 from 2,768 to 2,825).</td><td>One notification "Cardamom ▲ ₹57 · ₹2,825/kg" with the body in 9.2.</td><td>Fixture v2</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>CHG-03</td><td>Publish a second auction on the same day.</td><td>A new notification with the updated day average.</td><td>Fixture v3</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>CHG-04</td><td>Re-publish the same result with a corrected figure (same date and count).</td><td>No new notification.</td><td>Fixture v2b</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CHG-05</td><td>Switch the fixture back to an older day.</td><td>No notification.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CHG-06</td><td>Android: app closed, new result, force background job.</td><td>Notification arrives once; opening the app does not repeat it.</td><td>Fixture v2</td><td>A</td><td>P1</td></tr>
+  <tr><td>CHG-07</td><td>Turn the switch off; publish a new result.</td><td>No notification; with no price alert, background checks stop.</td><td>Fixture v2</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CHG-08</td><td>Web: block notifications for the site, then try the switch.</td><td>No prompt; switch stays off; "blocked" text.</td><td>—</td><td>W</td><td>P2</td></tr>
+  <tr><td>CHG-09</td><td>Web: switch on, app tab in background, new result.</td><td>Browser notification appears; none after the tab is closed.</td><td>Fixture v2</td><td>W</td><td>P2</td></tr>
+  <tr><td>CHG-10</td><td>Chrome on Android, web app.</td><td>"This browser can’t show notifications…" or no notifications (known limitation).</td><td>—</td><td>W</td><td>P3</td></tr>
+  <tr><td>CHG-11</td><td>Malayalam on; trigger CHG-02.</td><td>Title "<span class="ml">ഏലം ▲ ₹57 · ₹2,825/കിലോ</span>"; no {placeholders}.</td><td>Fixture v2</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CHG-12</td><td>Android: revoke permission in system settings while on.</td><td>Settings shows the "blocked" text; no crash.</td><td>—</td><td>A</td><td>P2</td></tr>
+</table>
+
+<h3>8.7 Auctions, Compare, History and Sources</h3>
+<table class="tc">
+  <thead><tr><th>ID</th><th>Scenario and steps</th><th>Expected result</th><th>Data</th><th>Plat.</th><th>Pri.</th></tr></thead>
+  <tr><td>AUC-01</td><td>Open Auctions.</td><td>"All" active; Records = 3; Weighted average across all valid rows; newest first grouped by date.</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>AUC-02</td><td>Tap "Latest day".</td><td>Only 30-11-2026 rows (2 records).</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>AUC-03</td><td>Set From/To dates; then "Clear".</td><td>Rows limited to the range; Clear removes all filters.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>AUC-04</td><td>Pick an auctioneer.</td><td>Title becomes the name; only their rows.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>AUC-05</td><td>Each sort option.</td><td>Order matches the option.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>AUC-06</td><td>More than 25 rows.</td><td>Pager "Page 1 of N · total records"; Previous/Next work.</td><td>Large</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>AUC-07</td><td>Filters that match nothing.</td><td>"No auction results match these filters."</td><td>Fixture</td><td>A/W</td><td>P3</td></tr>
+  <tr><td>CMP-01</td><td>Open Compare.</td><td>Single day 30-11-2026; podium of 2; gap tile = difference of the two averages; bar chart.</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>CMP-02</td><td>"← Previous auction" then "Next auction →".</td><td>Moves between 28-11 and 30-11; buttons disabled at the ends.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CMP-03</td><td>Day with one auctioneer (28-11).</td><td>"Needs two or more auctioneers".</td><td>Fixture</td><td>A/W</td><td>P3</td></tr>
+  <tr><td>CMP-04</td><td>"Date range", chips 30 days / 1 year.</td><td>Leaderboard and monthly chart update.</td><td>Large</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>CMP-05</td><td>"Source records".</td><td>Auctions tab opens with the same dates.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>HIS-01</td><td>Open History.</td><td>"3Y" and "Monthly" selected; overview, tiles, trend chart, year-on-year chart and table.</td><td>Large</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>HIS-02</td><td>Each period and range chip.</td><td>Chart and table regroup; no overflow.</td><td>Large</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>HIS-03</td><td>Turn "Range band"/"Volume" off and on.</td><td>Chart layers hide/show.</td><td>Large</td><td>A/W</td><td>P3</td></tr>
+  <tr><td>HIS-04</td><td>Change a filter, press "Clear".</td><td>Today resets to "All" (not 3Y) and "Clear" stays visible (8.10, B-02).</td><td>Large</td><td>A/W</td><td>P3</td></tr>
+  <tr><td>SRC-01</td><td>Open Sources.</td><td>Data status, record counts, source card, sync history list with success/failed pills.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>SRC-02</td><td><code>status.json</code> with <code>result: failed</code>.</td><td>"Last check failed".</td><td>Edge</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>SRC-03</td><td>Flagged records list, "Include cleaned".</td><td>Counts match the fixture statuses.</td><td>Edge</td><td>A/W</td><td>P3</td></tr>
+</table>
+
+<h3>8.8 Settings, language, theme and About</h3>
+<table class="tc">
+  <thead><tr><th>ID</th><th>Scenario and steps</th><th>Expected result</th><th>Data</th><th>Plat.</th><th>Pri.</th></tr></thead>
+  <tr><td>SET-01</td><td>Gear icon.</td><td>Settings with Language, view, Appearance, Notifications, Usage statistics, About &amp; sources.</td><td>—</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>SET-02</td><td>Switch to Malayalam; visit every tab.</td><td>All text Malayalam, digits stay English, no raw keys, no overflow.</td><td>Fixture</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>SET-03</td><td>Toggle Simple/Detailed in Settings.</td><td>Today tab changes immediately.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>SET-04</td><td>Dark theme; visit every screen.</td><td>Readable contrast; charts visible.</td><td>Fixture</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>SET-05</td><td>Change usage statistics choice.</td><td>Saved; "Allow" only then starts analytics.</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>SET-06</td><td>The price-alert card on Today.</td><td>No "Price change notifications" switch there any more (moved to Settings).</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>SET-07</td><td>About &amp; sources: links.</td><td>"Open the Spices Board price page" and "Read the full privacy policy" open the right pages; "Version 1.0.0".</td><td>—</td><td>A/W</td><td>P2</td></tr>
+</table>
+
+<h3>8.9 Live auction player</h3>
+<table class="tc">
+  <thead><tr><th>ID</th><th>Scenario and steps</th><th>Expected result</th><th>Data</th><th>Plat.</th><th>Pri.</th></tr></thead>
+  <tr><td>LIV-01</td><td>Fresh install; open the live card.</td><td>Puttady tab selected.</td><td>Live</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>LIV-02</td><td>Auction day, stream running.</td><td>Today's stream plays muted; caption shows the title and LIVE (or TODAY where hidden autoplay is blocked).</td><td>Live</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>LIV-03</td><td>No stream dated today (Sunday).</td><td>"No stream available today for Puttady", "Last stream: DD-MM-YYYY", "Check again"; no older stream plays.</td><td>Live</td><td>A/W</td><td>P1</td></tr>
+  <tr><td>LIV-04</td><td>Pick Bodinayakanur; relaunch.</td><td>Bodinayakanur selected on reopen.</td><td>Live</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>LIV-05</td><td>Stream ended earlier today.</td><td>Recording of today's stream plays (caption TODAY).</td><td>Live</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>LIV-06</td><td>Page open before the stream starts; wait.</td><td>Within about 5 minutes of going live the player shows it.</td><td>Live</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>LIV-07</td><td>Block youtube.com.</td><td>"Couldn’t reach YouTube…" with "Try again".</td><td>—</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>LIV-08</td><td>Resize 360 px → 1280 px; dark theme; Malayalam.</td><td>Largest 16:9 player fits; no page scrollbar; texts translated.</td><td>Live</td><td>A/W</td><td>P2</td></tr>
+  <tr><td>LIV-09</td><td>"Open Puttady on YouTube" / "Open Bodinayakanur on YouTube".</td><td>Official channel pages open in the browser/YouTube app.</td><td>—</td><td>A/W</td><td>P3</td></tr>
+</table>
+
+<h3>8.10 Behaviours to confirm with the product owner</h3>
+<p>Found while reading the code. Test and record the behaviour; the product owner decides whether each is a defect.</p>
+<table>
+  <thead><tr><th>Ref</th><th>Behaviour</th><th>Where</th></tr></thead>
+  <tr><td>B-01</td><td>Full calculator: non-numeric or negative charges are treated as 0% with no error; only values above 100 show an error.</td><td><code>calculator_card.dart:80</code>, <code>calculator.dart:38</code></td></tr>
+  <tr><td>B-02</td><td>History: "Clear" sets the range to "All" (from 2014) instead of the 3Y default, so the Clear button stays visible.</td><td><code>history_page.dart:80-88</code></td></tr>
+  <tr><td>B-03</td><td>Simple view week line: a 0% week change reads "higher than last week"; Detailed trend shows ▼ for exactly 0.</td><td><code>simple_view.dart</code>, <code>detailed_view.dart:142</code></td></tr>
+  <tr><td>B-04</td><td>Full calculator: a price above ₹1,00,000 shows "Enter a price above ₹0 per kg.", which doesn't mention the maximum.</td><td><code>calculator_card.dart</code></td></tr>
+  <tr><td>B-05</td><td>Compare range chips count n days back; Auctions chips count n−1 days (for example 30D = latest − 29 days).</td><td><code>compare_page.dart</code>, <code>results_page.dart</code></td></tr>
+  <tr><td>B-06</td><td>Calculators multiply by the unrounded day average but show it with 2 decimals, so "kg × shown price" can differ from the shown gross by a few paise (25 × ₹2,874.26 = ₹71,856.50 vs ₹71,856.60 shown).</td><td><code>calculator_card.dart:72</code>, <code>calculator.dart:40</code></td></tr>
+</table>
+
+<h2 class="pb">9. Notifications: how to test</h2>
+<h3>9.1 Two kinds of notification</h3>
+<table>
+  <thead><tr><th></th><th>Price alert</th><th>Price change notification</th></tr></thead>
+  <tr><td>Set up</td><td>On the Today screen's price-alert card: at or above / at or below an amount.</td><td>First-run setup (on by default) or Settings → Notifications switch.</td></tr>
+  <tr><td>Fires when</td><td>The latest auction day's average meets the alert.</td><td>A newer result is published: a new auction day, or another auction on the same day.</td></tr>
+  <tr><td>How often</td><td>Once per auction day per alert.</td><td>Once per result (key <code>date|sessions</code>, for example <code>2026-12-05|2</code>).</td></tr>
+  <tr><td>Android</td><td>Notification channel "Price alerts", in the app and from the background check.</td><td>Channel "Price changes", in the app and from the background check.</td></tr>
+  <tr><td>Web</td><td>Banner at the top of the page only (no system notification).</td><td>Browser notification while a tab with the app is open (even in the background). Not on Chrome for Android.</td></tr>
+</table>
+<h3>9.2 Price change notification text (English)</h3>
+<table>
+  <thead><tr><th>Case</th><th>Title</th><th>Body</th></tr></thead>
+  <tr><td>Up</td><td>Cardamom ▲ ₹57 · ₹2,825/kg</td><td>04-12-2026 auction average ₹2,825/kg, ▲ ₹57 (2.1%) from 03-12-2026. Published Spices Board results.</td></tr>
+  <tr><td>Down</td><td>Cardamom ▼ ₹68 · ₹2,700/kg</td><td>… ▼ ₹68 (2.5%) from 03-12-2026. Published Spices Board results.</td></tr>
+  <tr><td>Unchanged</td><td>Cardamom unchanged · ₹2,768/kg</td><td>… unchanged from 03-12-2026. …</td></tr>
+  <tr><td>No previous day</td><td>Cardamom ₹2,825/kg</td><td>04-12-2026 auction average ₹2,825/kg. Published Spices Board results.</td></tr>
+  <tr><td>Turned on (confirmation, Settings switch only)</td><td>Price change notifications are on</td><td>You’ll get a notification each time a new auction price is published.</td></tr>
+</table>
+<p class="small">Prices are rounded to the rupee; the percentage has one decimal. Malayalam titles use <span class="ml">ഏലം</span> and <span class="ml">/കിലോ</span>, for example <span class="ml">ഏലം ▲ ₹57 · ₹2,825/കിലോ</span>.</p>
+<h3>9.3 Rules to verify</h3>
+<ul>
+  <li>No notification for the result on screen when notifications are turned on, or when the app opens; the first one is for the next new result.</li>
+  <li>Each result notifies once, even if both the open app and the background check see it.</li>
+  <li>An older cached result appearing again never notifies.</li>
+  <li>A corrected figure for the same result (same date and number of auctions) does not notify again.</li>
+  <li>If permission is refused, the switch stays off and Settings shows: "Notifications are blocked for Elakaya. Allow them in your browser or phone settings, then turn this on again."</li>
+</ul>
+<h3>9.4 Forcing the Android background check</h3>
+<p>The background check runs about every 30 minutes and Android may delay it. To trigger it on a test device:</p>
+<pre>adb shell dumpsys jobscheduler | findstr elakkatoday      (find the job id for the app)
+adb shell cmd jobscheduler run -f io.github.kariyachan.elakkatoday &lt;job-id&gt;</pre>
+<p class="small">Background checks run only while a price alert or price-change notifications are on, and only with network. Battery optimisation and Doze can delay them on a real device; that is expected, not a defect, unless no check happens for many hours with the phone charging and online.</p>
+<h3>9.5 Permission prompts</h3>
+<ul>
+  <li><b>Android 13+:</b> the system asks for notification permission when the user taps "Get started" with "Notify me when prices change" selected, or turns on the Settings switch. On Android 12 and below no prompt appears and permission is granted.</li>
+  <li><b>Web:</b> the browser asks on the same taps. If the site is already blocked, no prompt appears and the "blocked" message shows. Playwright can pre-grant with <code>context.grantPermissions(['notifications'])</code>.</li>
+</ul>
+
+<h2>10. Live auction player: how to test</h2>
+<ul>
+  <li>Two centres: Bodinayakanur (<code>bodi</code>) and Puttady (<code>puttady</code>). Until the user picks one, the player opens on <b>Puttady</b>. The last pick is remembered (the Android app keeps it in settings; the page also stores it in localStorage <code>elakka.live.centre</code>).</li>
+  <li>The page reads each centre's YouTube live-stream list and plays the newest stream <b>dated today in IST</b>, taken from the date in the title (for example "SPICES BOARD LIVE E-AUCTION 05/12/2026 -CGF").</li>
+  <li>Today's stream always goes in the player: the live video, the recording after it ends, or YouTube's own waiting screen if it hasn't started. The caption pill shows LIVE when the page confirms it is live, otherwise TODAY.</li>
+  <li>If no stream is dated today, the page shows "No stream available today for {centre}" with "Last stream: DD-MM-YYYY" and a "Check again" button. It must never play another day's stream.</li>
+  <li>The page re-checks every 5 minutes while visible; a stream that starts later takes over. A tab gets a red dot when its centre is live.</li>
+  <li>If YouTube can't be reached: "Couldn’t reach YouTube. Check your internet connection and try again." with "Try again".</li>
+  <li>The player is the largest 16:9 box that fits below the tabs and caption; check it at phone, tablet and desktop widths with no scrollbars or cropping.</li>
+</ul>
+<div class="warn">These depend on real YouTube data. For repeatable runs, test <code>live.html</code> on its own against a recorded/mocked network (for example Playwright route interception of <code>youtube.com/oembed</code> and the embed player), or schedule live checks during auction hours (roughly 10:00–17:00 IST, Monday to Saturday; times vary).</div>
+
+<h2>11. Expected calculations and formats</h2>
+<h3>11.1 Formulas</h3>
+<ul>
+  <li><b>Day average</b> = Σ(avg × sold) ÷ Σ sold over the day's valid records.</li>
+  <li><b>Change</b> = latest day average − previous auction day average; <b>change %</b> = change ÷ previous × 100.</li>
+  <li><b>Sold share</b> = sold ÷ arrived × 100 (blank when arrivals are unknown).</li>
+</ul>
+<h3>11.2 Worked example (fixture in 5.1)</h3>
+<p>30-11-2026 has two valid records: ₹2,872.81 × 86,731.8 kg = 249,163,982.36 and ₹2,876.80 × 49,731 kg = 143,066,140.80. Weighted average = 392,230,123.16 ÷ 136,462.8 kg = 2,874.2641, shown as <b>₹2,874.26</b>/kg with "across 2 auctioneers". The previous auction day is 28-11-2026 at ₹2,873.45, so the change is up ₹0.81 (0.03%).</p>
+<p class="small">The project's widget test asserts <code>₹2,874.26</code> and "across 2 auctioneers" for this fixture; rounding of the change on screen is listed in section 7.</p>
+<h3>11.3 Formats</h3>
+<ul>
+  <li>Currency: ₹ with Indian digit grouping (₹1,00,000), in both languages.</li>
+  <li>Dates: DD-MM-YYYY (for example 05-12-2026). Times: IST.</li>
+  <li>Malayalam mode keeps English digits.</li>
+</ul>
+
+<h2>12. Non-functional checks</h2>
+<ul>
+  <li><b>Start-up:</b> the bee splash shows for about 1.8–2.5 seconds after the first frame (0.6 s with "reduce motion" on), then fades in 0.35 s. It must never stay over the app (a 2-second safety start applies if the first frame signal is late).</li>
+  <li><b>Offline:</b> with a cached copy, the app opens offline and shows an offline notice; without one, it shows an error state with retry.</li>
+  <li><b>Data use:</b> the open app downloads the full file (about 400 KB) only when the data changed; otherwise only the small status file every 5 minutes. The live player uses video data only while playing (it starts muted).</li>
+  <li><b>Responsive layout:</b> 360 px phone, 768 px tablet, 1280 px desktop; no overflow stripes (yellow/black) or clipped text, in both languages and both themes.</li>
+  <li><b>Accessibility:</b> controls reachable by TalkBack and keyboard (web), readable contrast in dark mode, text scales to 200% without overlap.</li>
+  <li><b>Security and privacy:</b> HTTPS only for production data; no personal data in requests; usage statistics only after "Allow".</li>
+</ul>
+
+<h2>13. Known limitations</h2>
+<ul>
+  <li>Web notifications work only while a tab with the app is open, and not in Chrome for Android (it needs a service worker).</li>
+  <li>The web app can't read the Spices Board directly, so it may lag the Android app by up to the website's refresh interval.</li>
+  <li>Android may delay background checks to save battery.</li>
+  <li>The live player's LIVE label relies on a short hidden muted play; where a browser blocks that, the caption shows TODAY while the video itself is live.</li>
+  <li>The current APK is debug-signed and not on the Play Store.</li>
+  <li>Prices are published results, not live bidding; a stream can be live while the price screens still show the previous result.</li>
+</ul>
+
+<h2>14. Reporting defects</h2>
+<p>Include: app version and platform (APK build / browser and version), device and OS version, language, theme, view mode, steps, expected and actual result, screenshots or a screen recording, and the time (IST). For data issues, include the date and auctioneer shown and the values on the Spices Board page at that time.</p>
+<div class="warn">Do not put personal data (names, phone numbers, emails, account numbers) in bug reports, screenshots or test data. Mask anything sensitive before attaching it.</div>
+
+<h2>15. Appendix</h2>
+<h3>15.1 Settings keys</h3>
+<p class="small">Android: SharedPreferences. Web: localStorage with the prefix <code>flutter.</code> and JSON-encoded string values.</p>
+<table>
+  <thead><tr><th>Key</th><th>Values</th><th>Meaning</th></tr></thead>
+  <tr><td><code>elakka.lang</code></td><td><code>en</code> | <code>ml</code></td><td>Language (English when unset)</td></tr>
+  <tr><td><code>elakka.theme</code></td><td><code>light</code> | <code>dark</code> | unset</td><td>Theme; unset follows the phone</td></tr>
+  <tr><td><code>elakka.view</code></td><td><code>simple</code> | <code>full</code> | unset</td><td>View mode; unset shows first-run setup</td></tr>
+  <tr><td><code>elakka.simpleKg</code></td><td>number as text</td><td>Quantity in the Simple view's value check</td></tr>
+  <tr><td><code>elakka.calc.kg</code>, <code>elakka.calc.charges</code></td><td>numbers as text</td><td>Calculator entries</td></tr>
+  <tr><td><code>elakka.alert</code></td><td>JSON</td><td>Price alert</td></tr>
+  <tr><td><code>elakka.alertDismissed</code>, <code>elakka.alertNotified</code></td><td>hit key</td><td>Banner dismissed / notification already sent</td></tr>
+  <tr><td><code>elakka.changeAlerts</code></td><td><code>on</code> | unset</td><td>Price change notifications on</td></tr>
+  <tr><td><code>elakka.changeNotified</code></td><td><code>YYYY-MM-DD|n</code></td><td>Last result notified or seen</td></tr>
+  <tr><td><code>elakka.live.centre</code></td><td><code>bodi</code> | <code>puttady</code></td><td>Last live centre picked</td></tr>
+  <tr><td><code>elakka.stats</code></td><td><code>granted</code> | <code>denied</code> | unset</td><td>Usage statistics consent</td></tr>
+  <tr><td><code>cache.auctions</code>, <code>cache.synclog</code></td><td>JSON</td><td>Last good data (offline copy)</td></tr>
+  <tr><td><code>elakka.direct.seen</code>, <code>elakka.direct.lastAt</code></td><td>JSON / ISO time</td><td>Android direct Spices Board check</td></tr>
+</table>
+<h3>15.2 status.json fields</h3>
+<table>
+  <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+  <tr><td><code>checkedAt</code></td><td>When the website last checked the source (ISO, UTC)</td></tr>
+  <tr><td><code>lastChangedAt</code></td><td>When the data last changed; the app re-downloads when this differs</td></tr>
+  <tr><td><code>result</code></td><td><code>updated</code> | <code>unchanged</code> | <code>failed</code></td></tr>
+  <tr><td><code>mode</code>, <code>lastFullFetchAt</code>, <code>consecutiveFailures</code></td><td>Shown on the Sources tab</td></tr>
+</table>
+<h3>15.3 Useful commands</h3>
+<pre>adb install -r build\app\outputs\flutter-apk\app-release.apk
+adb shell pm clear io.github.kariyachan.elakkatoday
+adb shell pm revoke io.github.kariyachan.elakkatoday android.permission.POST_NOTIFICATIONS
+adb logcat | findstr flutter
+flutter test
+flutter analyze lib test</pre>
+
+</body>
+</html>
